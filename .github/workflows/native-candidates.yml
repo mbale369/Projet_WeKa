@@ -1,0 +1,46 @@
+name: Native candidate checks (manual, not backup qualification)
+
+on:
+  workflow_dispatch:
+    inputs:
+      read_volumes:
+        description: Read runner volume metadata (counts only, never keys or vault writes)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  candidates:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      CARGO_BUILD_JOBS: 2
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_HTTP_TIMEOUT: 20
+      CARGO_NET_RETRY: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2, same pin as the existing manual workflow
+        with:
+          persist-credentials: false
+      - name: Inspect preinstalled Rust (no system installer)
+        run: |
+          rustc --version
+          cargo --version
+      - name: Compile candidate adapters, portable hash only for this verification
+        run: cargo check -p weka-security -p weka-storage -p weka-git -p weka-scanner --features weka-storage/native-candidates,weka-git/native-candidates,weka-scanner/native-candidates,weka-scanner/portable-hash --locked
+      - name: Pure codec and policy tests (no OS credential operations)
+        run: cargo test -p weka-security -p weka-storage -p weka-git --lib --features weka-storage/native-candidates,weka-git/native-candidates --locked
+      - name: Build read-only native probe
+        run: cargo build -p weka-storage --bin weka-native-probe --features native-candidates --locked
+      - name: Candidate inventory, never a keychain or backup test
+        run: cargo run -p weka-storage --bin weka-native-probe --features native-candidates --locked --
+      - name: Read native volume counts only (manual opt-in)
+        if: inputs.read_volumes
+        run: cargo run -p weka-storage --bin weka-native-probe --features native-candidates --locked -- --read-volumes

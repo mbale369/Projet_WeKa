@@ -1,0 +1,10 @@
+{
+  "source": "synthetic fixtures only; local copy, no publication",
+  "browser_fixture": ".weka-test-runs/desktop-ui-rj59en2j",
+  "native_fixture": ".weka-test-runs/desktop-native-tj42plcv",
+  "sha256": {
+    "overview-1366-dark.png": "541827cfebc9080ed08f42b595bafe73c80c73b73c3215e9f82ff52271b41faa",
+    "overview-480-dark.png": "1c96fee64c56c283ad2a5292f3286ad4e029099dd625091a209a2b645c7a971f",
+    "overview-1366-verified.png": "911657bfa4462f0e84686db9e0367e13ce32c3a450de4e7f42832698cfdeb070"
+  }
+}

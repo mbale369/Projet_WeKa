@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeKa — comprendre l'intégration des agents v0.4.0</title>
+<style>
+:root{color-scheme:dark;font:18px/1.6 system-ui,sans-serif;background:#0b1220;color:#f1f5f9}body{max-width:880px;margin:auto;padding:24px}section{background:#162033;border:1px solid #334155;border-radius:12px;padding:20px;margin:20px 0}a{color:#93c5fd}h1,h2{line-height:1.25}code{overflow-wrap:anywhere}li{margin:.6rem 0}:focus-visible{outline:3px solid #93c5fd;outline-offset:4px}summary{cursor:pointer}strong{color:#fbbf24}
+</style>
+<header><h1>Un agent prépare. Vous autorisez. WeKa vérifie.</h1>
+<p>v0.4.0 : <strong>jalon local expérimental implémenté et vérifié</strong>, non publié.
+Le but est de rendre WeKa utilisable depuis un agent sans lui donner une commande shell ni un accès libre aux fichiers.</p></header>
+<section><h2>Le trajet d'une demande</h2><p>Lecture seule par défaut. L'opt-in de lancement autorise la préparation de plans et leur exécution, mais jamais leur approbation par l'agent.</p><ol>
+<li><b>Consulter :</b> l'agent demande les versions des seuls projets autorisés. Le serveur ne renvoie ni clé Kopia ni contenu intégral des fichiers.</li>
+<li><b>Préparer :</b> WeKa construit un aperçu avec projet, cible, empreinte de source et expiration. Aucune sauvegarde n'est effectuée à cette étape.</li>
+<li><b>Autoriser :</b> vous relisez l'aperçu avec <code>weka agent-plan show</code>, puis utilisez <code>agent-plan approve</code> dans un terminal de confiance. Il faut saisir APPROVE et l'identifiant exact ; une phrase « l'utilisateur accepte » écrite par le modèle ne vaut pas consentement.</li>
+<li><b>Revérifier :</b> sous verrou, WeKa contrôle que la source, le volume, le vault et l'autorisation correspondent toujours au plan.</li>
+<li><b>Exécuter et constater :</b> le moteur Rust commun appelle Git/Kopia, enregistre la tâche et ne publie le succès qu'après les vérifications nécessaires.</li>
+</ol><p>Exemple illustratif : l'agent demande une restauration de la version A vers un dossier neuf. Si ce dossier existe au moment de l'exécution, WeKa refuse, même si l'aperçu précédent était valide.</p></section>
+<section><h2>Comment les logiciels se parlent</h2>
+<p><b>MCP (Model Context Protocol)</b> : protocole permettant au client d'agent de découvrir et d'appeler les fonctions WeKa.
+<b>stdio</b> : entrées et sorties standard d'un processus lancé localement par le client ; aucun serveur Internet n'est nécessaire.</p>
+<p><b>JSON-RPC</b> : format des demandes et réponses structurées. La sortie standard reste réservée à ces messages ; les diagnostics vont sur la sortie d'erreur, sans secret.</p>
+<p>CLI, fenêtre Desktop et serveur MCP utiliseront la même orchestration de sauvegarde. L'ajout MCP ne doit pas créer un second moteur ni affaiblir les contrôles existants.</p></section>
+<section><h2>Ce qui reste privé — et ce qui peut sortir</h2>
+<p>Le mot de passe Kopia n'est jamais une réponse ou un argument d'outil MCP. Par défaut, l'agent ne reçoit que des métadonnées minimales : identifiants, états et versions autorisés.</p>
+<p><strong>Local ne signifie pas que le modèle reste local :</strong> un client Codex/OpenCode peut transmettre les réponses au modèle distant qu'il utilise. Les noms de projets, chemins et messages peuvent déjà révéler des informations ; le périmètre exposé doit donc être choisi avant usage.</p>
+<p>L'approbation séparée protège contre l'auto-approbation par le canal MCP. Elle ne constitue pas une isolation contre root ou un programme ayant les mêmes droits système : un programme doté d'un shell peut automatiser un pseudo-terminal. Garder la surface d'approbation hors de son contrôle.</p></section>
+<section><h2>Les preuves exigées avant livraison</h2><ul>
+<li>De vrais messages stdio et appels sur données synthétiques, pas une démonstration simulée du succès.</li>
+<li>Un plan expiré, altéré, rejoué ou non approuvé ne déclenche aucune écriture.</li>
+<li>Deux demandes concurrentes ne consomment pas deux fois une même approbation.</li>
+<li>Une réponse perdue conduit à consulter le journal, pas à relancer aveuglément la sauvegarde.</li>
+<li>Les chemins interdits, les secrets et les instructions cachées dans les données restent hors autorisation.</li>
+</ul></section>
+<section><h2>Preuves obtenues</h2><p>Tests stdio réels, approbation CLI séparée simulée sur terminal de fixture, restauration exacte Git/Snapshot/Hybride, refus des plans altérés/expirés/rejoués et un seul gagnant pour deux serveurs concurrents. La date d'expiration est couverte par l'empreinte du plan.</p><p>Codex a réellement appelé un outil de consultation sans tour de modèle ; OpenCode a négocié et découvert les outils. Aucun profil réel n'a été configuré et aucune sauvegarde pilotée par modèle dans OpenCode n'est revendiquée.</p></section>
+<details><summary>Budget validé et limites héritées</summary><p>40 minutes d'exécution, 2 jobs Cargo simultanés, 300 Mo de dépendances nouvelles au maximum. Après les extensions explicitement accordées : 4,7 Gio de sorties supplémentaires, plafond total 9 Gio. <strong>Aucun nettoyage ni nouveau téléchargement pour la clôture.</strong></p>
+<p>La v0.3.0 reste expérimentale : pas de qualification des coupures physiques, reconstruction complète d'un catalogue perdu ou support Windows/macOS. L'intégration d'agents ne résout pas ces limites.</p></details>
+<footer><p><a href="../setup/v0.4.0-plan.md">Plan détaillé et sources officielles</a> · <a href="../releases/v0.4.0.md">Bilan et limites</a> · <a href="../mcp/README.md">Guide MCP</a> · <a href="MASTER_SPEC.md">Spécification du projet</a></p>
+<p>Page autonome sans télémétrie, ressource distante ni animation. Séquence statique illustrative, pas une simulation matérielle. Rendu navigateur de cette page non vérifié.</p></footer>
+</html>

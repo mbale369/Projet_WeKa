@@ -1,0 +1,15 @@
+/target/
+/.weka-test-runs/
+# Détails de l'ordinateur de développement, conservés localement seulement
+/docs/setup/environment-audit.md
+/docs/design-system/desktop/overview-*.png
+**/__pycache__/
+*.pyc
+node_modules/
+dist/
+/apps/desktop/src-tauri/gen/
+.env
+.env.*
+!.env.example
+*.key
+*.pem

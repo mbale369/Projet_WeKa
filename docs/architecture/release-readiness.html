@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeKa — préparation locale v0.9.0</title>
+<style>
+:root{color-scheme:dark;font:18px/1.6 system-ui,sans-serif;background:#0b1220;color:#f1f5f9}body{max-width:880px;margin:auto;padding:24px}section{border:1px solid #334155;border-radius:12px;padding:20px;margin:20px 0;background:#162033}a{color:#93c5fd}h1,h2{line-height:1.25}strong{color:#fbbf24}code{overflow-wrap:anywhere}:focus-visible{outline:3px solid #93c5fd;outline-offset:4px}
+</style>
+<header><h1>Préparer une candidate n'est pas la déclarer prête</h1><p><strong>v0.9.0 : préparation locale, pas de release.</strong> Aucun cloud ou envoi de code. Windows/Mac ne sont pas disponibles pour les essais ; leurs blocages restent ouverts.</p></header>
+<section><h2>Ce qui avance maintenant</h2><ol>
+<li><b>Rendre l'interface utilisable :</b> clavier, focus, labels, contrastes, zoom et langues réellement affichées.</li>
+<li><b>Rendre les limites compréhensibles :</b> documenter ce qui fonctionne, ce qui reste inconnu et les commandes qui exigent une décision humaine.</li>
+<li><b>Rendre les composants traçables :</b> version exacte, source et texte de licence, sans inventer une attribution manquante.</li>
+<li><b>Rendre la livraison vérifiable :</b> périmètre, preuves et empreintes des artefacts, seulement une fois les critères remplis.</li>
+</ol></section>
+<section><h2>Le verdict actuel</h2><p><strong>NON PRÊT POUR UNE CANDIDATE.</strong> Les preuves Linux existent, mais elles ne ferment pas les tests natifs, la récupération complète, toutes les pannes et la revue de licences.</p><p>Un texte MIT manque encore dans les notices de <code>react-remove-scroll-bar</code> 2.3.8. Le nom d'une licence déclaré par un package n'est pas la preuve que son attribution complète est conservée.</p></section>
+<section><h2>Trois états à ne pas confondre</h2><p><b>Vérifié :</b> un contrôle a été exécuté et sa portée est connue.</p><p><b>Non vérifié :</b> le contrôle n'a pas pu être fait, par exemple faute de machine.</p><p><b>À implémenter :</b> du code manque encore. Reporter un test ne le crée pas.</p><p>Exemple illustratif : un champ accessible au clavier ne prouve pas que les dialogues, erreurs et tâches sont tous lisibles avec un lecteur d'écran.</p></section>
+<section><h2>Premier lot local : ce qui a été contrôlé</h2><p>Un lien traduit permet maintenant de passer directement au contenu principal au clavier. Les tests contrôlent la parité des textes français/anglais, six écrans à deux largeurs et le focus des dialogues de création. Les parcours synthétiques vers Rust et Kopia conservent une restauration identique octet par octet.</p><p>L'inventaire recense 487 entrées Cargo et 37 paquets frontend. Il relève les noms et empreintes des textes de licence présents : cela ne garantit ni leur couverture complète ni le droit de redistribuer tous les composants.</p><p><b>Limites :</b> pas de lecteur d'écran testé ni de zoom natif à 200 %. Une largeur de 683 pixels illustre le réagencement à demi-largeur ; elle ne remplace pas ce test de zoom. Aucune certification d'accessibilité ou validation juridique.</p></section>
+<section><h2>Ce que cette préparation n'autorise pas</h2><p>Aucune publication, signature, installation, CI cloud, copie de profil, sauvegarde réelle ou suppression de cache. Les numéros de paquets restent inchangés. Une candidate Linux seulement demanderait une décision de périmètre distincte.</p></section>
+<footer><p><a href="../releases/v0.9.0-preparation.md">Bilan, preuves et blocages</a> · <a href="../setup/v0.9.0-plan.md">Plan et budget validé</a> · <a href="../releases/v0.6.0.md">Preuves et réserves Linux</a> · <a href="../releases/v0.5.0.md">Réserves natives</a> · <a href="MASTER_SPEC.md">Spécification</a></p><p>Page autonome sans ressource distante ni télémétrie. Séquence statique illustrative. Rendu Chrome à 480 pixels contrôlé ; ce contrôle n'est pas une validation de l'application native.</p></footer>
+</html>

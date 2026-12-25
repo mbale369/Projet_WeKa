@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">WeKa</title><desc id="d">Trois dossiers empilés ; celui de devant porte un grand W et une frise de triangles inspirée des tissus africains.</desc>
+<defs>
+<radialGradient id="bg" cx=".36" cy=".24" r=".95"><stop offset="0" stop-color="#34343a"/><stop offset=".55" stop-color="#1b1b1d"/><stop offset="1" stop-color="#101011"/></radialGradient>
+<linearGradient id="amber" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#ffe4b5"/><stop offset=".35" stop-color="#d8a45d"/><stop offset="1" stop-color="#a8733a"/></linearGradient>
+<linearGradient id="copper" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#ffd3bd"/><stop offset=".4" stop-color="#cb8068"/><stop offset="1" stop-color="#8e4f3b"/></linearGradient>
+<linearGradient id="jade" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#c9f4df"/><stop offset=".4" stop-color="#64b8a0"/><stop offset="1" stop-color="#357462"/></linearGradient>
+</defs>
+<rect width="128" height="128" rx="28" fill="url(#bg)"/><rect x=".75" y=".75" width="126.500" height="126.500" rx="27.250" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.500"/>
+<ellipse cx="64" cy="114" rx="46" ry="4" fill="#000" opacity=".45"/>
+<path d="M26 23q0-8 8-8h19.8q4 0 6 3l3 5h31.2q8 0 8 8v36q0 8-8 8h-60q-8 0-8-8z" fill="url(#jade)" stroke="#c9f4df" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M21 35q0-8 8-8h22.4q4 0 6 3l3 5h38.6q8 0 8 8v36q0 8-8 8h-70q-8 0-8-8z" fill="url(#copper)" stroke="#ffd3bd" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M15 47q0-8 8-8h25.5q4 0 6 3l3 5h47.5q8 0 8 8v47q0 8-8 8h-82q-8 0-8-8z" fill="url(#amber)" stroke="#ffe4b5" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M36.500 58 47.500 87 64 64 80.500 87 91.500 58" fill="none" stroke="#231708" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 103.500l5-7 5 7zM34 103.500l5-7 5 7zM44 103.500l5-7 5 7zM54 103.500l5-7 5 7zM64 103.500l5-7 5 7zM74 103.500l5-7 5 7zM84 103.500l5-7 5 7zM94 103.500l5-7 5 7z" fill="#231708" opacity=".6"/>
+</svg>

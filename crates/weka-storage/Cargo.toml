@@ -1,0 +1,29 @@
+[package]
+name = "weka-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+[lints]
+workspace = true
+[dependencies]
+weka-core = { path = "../weka-core" }
+weka-security = { path = "../weka-security" }
+serde_json.workspace = true
+blake3.workspace = true
+serde.workspace = true
+plist.workspace = true
+fs2.workspace = true
+tokio.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus.workspace = true
+futures-util.workspace = true
+
+[features]
+native-candidates = ["weka-security/native-candidates"]
+
+[[bin]]
+name = "weka-native-probe"
+path = "src/bin/native_probe.rs"
+required-features = ["native-candidates"]

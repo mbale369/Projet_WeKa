@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "Only the local main window can call the validated WeKa desktop boundary. No generic filesystem, shell or remote access.",
+  "windows": ["main"],
+  "permissions": ["allow-desktop-call"]
+}

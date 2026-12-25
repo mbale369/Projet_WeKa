@@ -1,0 +1,26 @@
+[package]
+name = "weka-security"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+[lints]
+workspace = true
+[dependencies]
+weka-core = { path = "../weka-core" }
+zeroize.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus.workspace = true
+tokio.workspace = true
+
+[features]
+native-candidates = ["dep:windows-native-keyring-store", "dep:keyring-core", "dep:security-framework", "dep:winapi-util"]
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-native-keyring-store = { workspace = true, optional = true }
+keyring-core = { workspace = true, optional = true }
+winapi-util = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = { workspace = true, optional = true }

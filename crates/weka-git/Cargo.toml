@@ -1,0 +1,17 @@
+[package]
+name = "weka-git"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+[lints]
+workspace = true
+
+[features]
+native-candidates = ["weka-security/native-candidates"]
+[dependencies]
+weka-core = { path = "../weka-core" }
+weka-security = { path = "../weka-security" }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true

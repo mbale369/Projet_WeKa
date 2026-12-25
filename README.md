@@ -60,4 +60,18 @@ Pour revenir en arrière : **Sauvegardes → Restaurer**. WeKa crée un nouveau 
 - Le disque externe doit être au format **ext4**. [Vérifier mon disque](docs/user-guide/installation.md#mon-disque-est-il-au-bon-format-)
 - En mode *Git*, les versions ne sont pas chiffrées. En mode *Snapshot*, les fichiers le sont.
 
+## Pour les développeurs
+
+Il faut Rust, Node.js 24 et les bibliothèques GTK 3 et WebKitGTK 4.1.
+
+```sh
+npm --prefix apps/desktop ci --ignore-scripts
+npm --prefix apps/desktop run build
+cargo test --workspace --locked
+cargo build --release --locked -p weka-cli -p weka-mcp-server -p weka-desktop \
+  --features weka-desktop/native,weka-desktop/custom-protocol
+```
+
+[Contribuer](CONTRIBUTING.md) · [Architecture](docs/architecture/decisions.md) · [État technique](docs/setup/project-status.md) · [Sécurité](SECURITY.md)
+
 Licence : [Apache 2.0](LICENSE)

@@ -1,0 +1,9 @@
+{
+  "native_ipc": "PASS",
+  "projects": 0,
+  "window": "main",
+  "status": "PASS",
+  "surface": "actual Tauri/WebKit main-window IPC, empty synthetic catalogue",
+  "seconds": 1.39,
+  "sandbox_overrides": false
+}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeKa — analyse et améliorations</title>
+<style>
+:root{color-scheme:dark;--s1:#1B1B1D;--s2:#2C2C2E;--t:#E8E6DF;--m:#B5B5B1;--ti:#ADB8C1;--sa:#649CF0;--sal:#C4DFFF;--am:#D8A45D;--aml:#FFE4B5;--ja:#64B8A0;--jal:#C9F4DF;font:18px/1.6 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--t);background:radial-gradient(circle at 25% 0,#292929,#101011 70%) fixed #101011}
+main{max-width:900px;margin:auto;padding:32px 20px 64px}
+h1,h2,h3{line-height:1.25}h1{font-size:2rem;margin:0 0 .5em}h2{margin:2.2em 0 .6em}h3{margin:0 0 .4em}
+p{max-width:70ch}.m{color:var(--m)}a{color:var(--sal)}code{overflow-wrap:anywhere;color:var(--ti)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--s2)}th{color:var(--ti)}
+article{background:var(--s1);border:1px solid var(--s2);border-radius:10px;padding:18px 20px;margin:14px 0}
+article p{margin:.4em 0}.tag{font-size:.8rem;color:var(--aml)}
+figure{margin:20px 0;background:var(--s1);border:1px solid var(--s2);border-radius:10px;padding:16px}
+svg{width:100%;height:auto;display:block}svg text{font:15px system-ui,sans-serif;fill:var(--t)}svg .sm{font-size:13px;fill:var(--m)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:inherit;color:var(--t);background:var(--s2);border:1px solid var(--ti);border-radius:8px;padding:6px 14px;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sa);outline-offset:3px}
+#msg{min-height:4.8em}.part{transition:opacity .6s ease,transform .6s ease}
+@media(prefers-reduced-motion:reduce){.part{transition:none}}
+details{margin:14px 0}summary{cursor:pointer}
+</style>
+</head>
+<body><main>
+<h1>WeKa : ce qui marche, ce qui bloque, quoi améliorer</h1>
+<p>Analyse du 25 décembre 2026, version 0.4.0, sur Linux. <strong>Le moteur est soigné et ses tests passent. Mais trois refus empêchent encore de s'en servir au quotidien avec de vrais projets et de vrais disques.</strong> La priorité est donc l'usage réel, pas de nouvelles fonctions.</p>
+
+<h2>Comment WeKa fonctionne</h2>
+<p>La fenêtre, la ligne de commande et l'accès pour agents IA (MCP, <i>Model Context Protocol</i>) utilisent le même moteur écrit en Rust. Une sauvegarde suit toujours ce trajet :</p>
+<p><strong>projet → aperçu → confirmation → copie dans le vault → vérification → version restaurable</strong></p>
+<p>Un <i>vault</i> est le dossier du disque externe qui contient les versions. Git garde les versions du code. Kopia garde des copies complètes et chiffrées des fichiers. Le mode Hybride associe les deux.</p>
+
+<h2>Le blocage le plus important, étape par étape</h2>
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-labelledby="st sd"><title id="st">Rebranchement d'un disque</title><desc id="sd">Le même disque change de numéro noyau après rebranchement, et WeKa le refuse.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F5F7" stop-opacity=".35"/><stop offset="1" stop-color="#A6B0AB" stop-opacity=".08"/></linearGradient></defs>
+<g><path d="M30 80 60 60H270L240 80Z" fill="#ADB8C1" fill-opacity=".25" stroke="#ADB8C1"/><rect x="30" y="80" width="210" height="120" fill="url(#g)" stroke="#ADB8C1"/><path d="M240 80 270 60V180L240 200Z" fill="#ADB8C1" fill-opacity=".12" stroke="#ADB8C1"/><text x="46" y="106">Mémoire de WeKa</text><text class="sm" x="46" y="136">identifiant : A1B2</text><text class="sm" x="46" y="160" id="saved">numéro noyau : —</text></g>
+<g id="disk" class="part"><path d="M500 80 530 60H740L710 80Z" fill="#649CF0" fill-opacity=".25" stroke="#649CF0"/><rect x="500" y="80" width="210" height="120" fill="url(#g)" stroke="#649CF0"/><path d="M710 80 740 60V180L710 200Z" fill="#649CF0" fill-opacity=".12" stroke="#649CF0"/><text x="516" y="106">Disque externe</text><text class="sm" x="516" y="136">identifiant : A1B2</text><text class="sm" x="516" y="160" id="now">numéro noyau : 8:17</text></g>
+<path d="M285 130H485" stroke="#ADB8C1" stroke-width="2" stroke-dasharray="6 6"/><text id="verdict" x="385" y="116" text-anchor="middle"></text>
+<text class="sm" x="380" y="235" text-anchor="middle">Schéma illustratif, numéros d'exemple</text></svg>
+<p id="msg" aria-live="polite"></p>
+<div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><span id="count" class="m"></span></div>
+<noscript><p>Le vault mémorise l'identifiant et le numéro noyau du disque. Au rebranchement, l'identifiant reste le même mais le numéro peut changer. WeKa compare les deux et refuse le disque.</p></noscript>
+</figure>
+
+<h2>Améliorations proposées, dans l'ordre</h2>
+<p><strong>Mise à jour du 25 décembre 2026 :</strong> le point 1 est corrigé. La signature des disques, leur détection automatique, les versions locales, l'accueil guidé et le bouton « Parcourir » sont ajoutés. Le schéma ci-dessus montre l'ancien défaut.</p>
+<h3>Priorité 1 : pouvoir s'en servir sans perdre l'accès aux versions</h3>
+<article><h3>1. Reconnaître le disque après un rebranchement</h3>
+<p><span class="tag">Corrigé</span> Avant : même identifiant, autre numéro : <code>drive_changed</code>. Sauvegarde, vérification, restauration et récupération passent toutes par ce contrôle.</p>
+<p><strong>Solution retenue :</strong> identifier le disque par son identifiant de volume et celui du vault. Garder le numéro noyau seulement pendant une opération, pour détecter un échange en cours de route. Un disque signé est suivi s'il est monté ailleurs.</p>
+<p class="m">Code : <code>crates/weka-storage/src/lib.rs</code> (<code>validate</code>, <code>acquire</code>), <code>check_drive</code> dans <code>weka-application</code>.</p></article>
+<article><h3>2. Accepter les liens symboliques et les gros projets</h3>
+<p><span class="tag">Reproduit sur dossier de test</span> Un seul lien symbolique non exclu fait refuser tout le projet (<code>symlink</code>). Au-delà de 2 Gio ou 100 000 éléments : <code>scan_limit</code>. Un lien symbolique est un raccourci vers un autre fichier ; <code>node_modules</code> et les environnements Python en contiennent souvent.</p>
+<p><strong>Solution :</strong> enregistrer le lien comme lien, sans jamais le suivre. Proposer les exclusions courantes à cocher. Rendre les plafonds réglables et adapter les délais, aujourd'hui fixés à 20 s pour Git et 120 s pour Kopia.</p></article>
+<article><h3>3. Prendre en charge d'autres disques que ext4</h3>
+<p><span class="tag">Lu dans le code</span> Seul ext4 est accepté. La plupart des clés et cartes neuves sont en exFAT.</p>
+<p><strong>Solution :</strong> qualifier exFAT à part. Il n'offre pas les liens physiques que WeKa utilise pour publier un manifeste : il faut une autre méthode sûre et des tests de coupure. Ne pas simplement retirer le contrôle.</p></article>
+<article><h3>4. Protéger le code de WeKa lui-même</h3>
+<p><span class="tag">Constaté</span> Le dépôt Git ne contient aucun commit : tout le code n'existe que dans ce dossier.</p>
+<p><strong>Solution :</strong> un premier commit local, puis une copie sur un autre support.</p></article>
+
+<h3>Priorité 2 : solidité dans la durée</h3>
+<div class="scroll"><table><thead><tr><th>Amélioration</th><th>Pourquoi</th><th>Preuve</th></tr></thead><tbody>
+<tr><td>Nettoyer les dossiers de session Kopia</td><td>Plafond de 4096, jamais libéré. À environ 4 par sauvegarde, blocage vers 1000 sauvegardes, restauration comprise.</td><td>Code, calcul estimé</td></tr>
+<tr><td>Relever le plafond de récupération</td><td>La reconstruction du catalogue s'arrête à 16 Mio de données vérifiées.</td><td>Guide de récupération</td></tr>
+<tr><td>Sauvegarder toutes les branches Git</td><td>Seul le commit actuel et son historique sont copiés, pas les autres branches ni les tags.</td><td>Code</td></tr>
+<tr><td>Vrai bouton Arrêter et progression</td><td>L'arrêt agit entre deux projets, jamais pendant une copie longue.</td><td>Code et guide</td></tr>
+<tr><td>Alléger la vérification Git</td><td>Tout le dépôt est recontrôlé à chaque version : le temps grandit avec l'historique.</td><td>Code, non mesuré</td></tr>
+</tbody></table></div>
+
+<h3>Priorité 3 : confort</h3>
+<ul>
+<li>Sauvegarde automatique facultative quand le disque est branché.</li>
+<li>Découper <code>App.tsx</code> (lignes très longues) pour faciliter la maintenance.</li>
+</ul>
+
+<h2>Ce qui a été vérifié</h2>
+<div class="scroll"><table><tbody>
+<tr><th>Rust</th><td>32 tests réussis, plus 4 tests avec le vrai Kopia ; aucun avertissement Clippy</td></tr>
+<tr><th>Interface</th><td>14 tests réussis ; parcours Chrome complet Git, Snapshot et Hybride avec restauration</td></tr>
+<tr><th>Version installée</th><td>fenêtre native ouverte, échange avec le moteur confirmé, lancement par l'entrée du menu</td></tr>
+<tr><th>Non testé</th><td>sauvegarde sur un vrai disque externe, coupure physique, gros volumes, exFAT, Windows, macOS</td></tr>
+</tbody></table></div>
+<details><summary>Méthode et limites</summary><p>Les points 1 et 2 ont été reproduits avec un petit programme temporaire appelant les vraies bibliothèques, sur des dossiers synthétiques. Le changement de numéro a été simulé dans les métadonnées, sans débrancher de disque. Aucun projet réel n'a été sauvegardé et aucun support externe n'a été modifié.</p></details>
+<p><a href="../user-guide/install-linux.md">Installation et désinstallation</a> · <a href="../user-guide/smart-storage.md">Choisir un mode</a> · <a href="MASTER_SPEC.md">Spécification</a></p>
+</main>
+<script>
+const steps=[
+["8:17","8:17","✓ identique",1,"À la création du vault, WeKa mémorise l'identifiant du disque et le numéro donné par Linux."],
+["8:17","—","",.15,"Le disque est débranché. WeKa garde ses informations en mémoire."],
+["8:17","8:33","",1,"Il est rebranché. C'est le même disque, mais Linux peut lui donner un autre numéro, par exemple si une clé a pris le premier."],
+["8:17","8:33","✕ refusé",1,"WeKa compare tout, y compris ce numéro. Il refuse le disque : ni sauvegarde, ni restauration."],
+["non comparé","8:33","✓ reconnu",1,"Correction proposée, pas encore codée : comparer l'identifiant du disque et celui du vault. Le numéro ne sert plus que pendant une opération."]];
+let i=0;const $=id=>document.getElementById(id);
+function draw(){const s=steps[i];$("saved").textContent="numéro noyau : "+s[0];$("now").textContent="numéro noyau : "+s[1];$("verdict").textContent=s[2];$("disk").style.opacity=s[3];$("disk").style.transform=s[3]<1?"translateX(20px)":"none";$("msg").textContent=s[4];$("count").textContent="Étape "+(i+1)+" / "+steps.length;$("prev").disabled=i===0;$("next").disabled=i===steps.length-1}
+$("prev").addEventListener("click",()=>{if(i>0){i--;draw()}});$("next").addEventListener("click",()=>{if(i<steps.length-1){i++;draw()}});draw();
+</script>
+</body></html>

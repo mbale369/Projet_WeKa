@@ -1,0 +1,53 @@
+name: WeKa local milestones (manual, no publication)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-and-git:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CARGO_BUILD_JOBS: 2
+      CARGO_HTTP_TIMEOUT: 30
+      CARGO_NET_RETRY: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Inspect runner toolchain (no installer)
+        run: |
+          rustc --version
+          cargo --version
+          git --version
+          python3 --version
+      - name: Fetch locked project dependencies (no SDK installation)
+        run: cargo fetch --locked --target x86_64-unknown-linux-gnu
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+      - run: cargo test --workspace --locked --offline
+      - run: cargo build --workspace --locked --offline
+      - run: python3 -B -m unittest discover -s tests/integration -v
+      - run: python3 -B scripts/check.py
+      - run: python3 -B scripts/check_foundation_doc.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify existing runner Node (no SDK installer)
+        run: |
+          node --version
+          npm --version
+          node -e "if(Number(process.versions.node.split('.')[0])!==24)throw new Error('Preinstalled Node 24 required')"
+      - run: npm --prefix apps/desktop ci --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix apps/desktop run lint
+      - run: npm --prefix apps/desktop test
+      - run: npm --prefix apps/desktop run build
+      - run: python3 -B scripts/check_desktop_security.py

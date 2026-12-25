@@ -1,0 +1,16 @@
+[package]
+name = "weka-core"
+description = "Shared domain vocabulary for WeKa; bootstrap only"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+zeroize.workspace = true

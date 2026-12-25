@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "surface": "Chromium with explicit fixture transport to real Rust; not native WebKit E2E",
+  "results": [
+    {
+      "width": 480,
+      "height": 640,
+      "theme": "dark",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": false,
+      "contrast": {
+        "text": 17.090652895776767,
+        "muted": 5.705336167182281,
+        "button": 7.364276708802852,
+        "placeholder": 7.302184824417838,
+        "controlBorder": 3.9343817321702423
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 480,
+      "height": 640,
+      "theme": "light",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": false,
+      "contrast": {
+        "text": 17.062933971317335,
+        "muted": 7.577663953533317,
+        "button": 6.701618401398807,
+        "placeholder": 7.242510935504382,
+        "controlBorder": 4.548363604249587
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "theme": "dark",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": false,
+      "contrast": {
+        "text": 17.090652895776767,
+        "muted": 5.705336167182281,
+        "button": 7.364276708802852,
+        "placeholder": 7.302184824417838,
+        "controlBorder": 3.9343817321702423
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "theme": "light",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": false,
+      "contrast": {
+        "text": 17.062933971317335,
+        "muted": 7.577663953533317,
+        "button": 6.701618401398807,
+        "placeholder": 7.242510935504382,
+        "controlBorder": 4.548363604249587
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "theme": "dark",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": true,
+      "contrast": {
+        "text": 17.090652895776767,
+        "muted": 5.705336167182281,
+        "button": 7.364276708802852,
+        "placeholder": 7.302184824417838,
+        "controlBorder": 3.9343817321702423
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "theme": "light",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": true,
+      "contrast": {
+        "text": 17.062933971317335,
+        "muted": 7.577663953533317,
+        "button": 6.701618401398807,
+        "placeholder": 7.242510935504382,
+        "controlBorder": 4.548363604249587
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 1100,
+      "height": 750,
+      "theme": "dark",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": false,
+      "contrast": {
+        "text": 17.090652895776767,
+        "muted": 5.705336167182281,
+        "button": 7.364276708802852,
+        "placeholder": 7.302184824417838,
+        "controlBorder": 3.9343817321702423
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 1100,
+      "height": 750,
+      "theme": "light",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": false,
+      "contrast": {
+        "text": 17.062933971317335,
+        "muted": 7.577663953533317,
+        "button": 6.701618401398807,
+        "placeholder": 7.242510935504382,
+        "controlBorder": 4.548363604249587
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 1366,
+      "height": 750,
+      "theme": "dark",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": false,
+      "contrast": {
+        "text": 17.090652895776767,
+        "muted": 5.705336167182281,
+        "button": 7.364276708802852,
+        "placeholder": 7.302184824417838,
+        "controlBorder": 3.9343817321702423
+      },
+      "focusVisible": true
+    },
+    {
+      "width": 1366,
+      "height": 750,
+      "theme": "light",
+      "horizontalOverflow": false,
+      "essentialActions": "visible",
+      "highDpi": false,
+      "contrast": {
+        "text": 17.062933971317335,
+        "muted": 7.577663953533317,
+        "button": 6.701618401398807,
+        "placeholder": 7.242510935504382,
+        "controlBorder": 4.548363604249587
+      },
+      "focusVisible": true
+    },
+    {
+      "workflow": "real Rust service",
+      "diff": "verified",
+      "restore": "byte-exact",
+      "sync": "two versions",
+      "syncAll": "real service",
+      "vaultCreation": "confirmed in UI",
+      "vaultScopedStatus": true,
+      "cancelledPreviewWrites": false,
+      "archive": "files and history preserved",
+      "reactivation": true,
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "keyboardModal": "contained and Escape closes",
+      "tabsArrowKeys": true
+    }
+  ],
+  "consoleErrors": [],
+  "disconnectedBackend": "explicit refusal",
+  "sandbox": "enabled"
+}

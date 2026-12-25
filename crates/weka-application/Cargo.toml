@@ -1,0 +1,25 @@
+[package]
+name = "weka-application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+native-candidates = ["weka-storage/native-candidates", "weka-security/native-candidates", "weka-git/native-candidates", "weka-scanner/native-candidates"]
+fixture-harness = []
+
+[dependencies]
+weka-core = { path = "../weka-core" }
+weka-database = { path = "../weka-database" }
+weka-git = { path = "../weka-git" }
+weka-scanner = { path = "../weka-scanner" }
+weka-storage = { path = "../weka-storage" }
+weka-security = { path = "../weka-security" }
+weka-snapshot = { path = "../weka-snapshot" }
+serde.workspace = true
+serde_json.workspace = true
+fs2.workspace = true
+
+[lints]
+workspace = true

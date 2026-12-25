@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeKa v0.3.0 — preuves de panne et de reprise</title>
+<style>
+:root{color-scheme:dark;font:17px/1.6 system-ui,sans-serif;background:#0b1220;color:#f1f5f9}
+body{max-width:900px;margin:auto;padding:24px}section{background:#162033;padding:20px;margin:20px 0;border:1px solid #334155;border-radius:12px}
+a{color:#93c5fd}code,pre{overflow-wrap:anywhere}pre{white-space:pre-wrap}h1,h2{line-height:1.25}strong{color:#86efac}:focus-visible{outline:3px solid #93c5fd;outline-offset:4px}
+</style>
+<header><h1>WeKa v0.3.0 : pannes et reprise</h1>
+<p>Recette locale du 3 décembre 2026. <strong>Quatre tests réels Kopia réussis.</strong>
+La phase reste en développement : ces résultats ne constituent pas une qualification en production.</p></header>
+<section><h2>Ce qui a été vérifié</h2>
+<ul>
+<li><b>Mauvais secret :</b> une version est sauvegardée avec la bonne clé ; une seconde tentative utilise une autre clé, stockée uniquement en mémoire. La tentative échoue, le journal contient une tâche partielle avec une erreur, aucune seconde version vérifiée n'est publiée. La première version est restaurée avec la bonne clé et son contenu est comparé aux octets attendus. Le fichier source modifié reste intact.</li>
+<li><b>Source modifiée avant reprise :</b> le test interrompt volontairement la confirmation après création du snapshot. Il modifie ensuite la source. La reprise renvoie <code>source_changed</code>, la tâche reste partielle, aucune version finale n'est publiée. Le snapshot non confirmé est retrouvé par l'identifiant de tâche et sa vérification Kopia réussit.</li>
+<li><b>Hybride :</b> après une interruption simulée de confirmation, la reprise conserve le même identifiant de tâche et publie une seule version. La restauration retrouve les fichiers non committés capturés par Kopia et le contexte Git associé. Aucun commit automatique des fichiers de travail n'est effectué.</li>
+<li><b>Snapshot :</b> deux versions distinctes ; restauration binaire exacte ; noms Unicode et avec retour à la ligne ; fichier et dossier vides ; exclusion littérale de <code>cache</code>.</li>
+</ul></section>
+<section><h2>Pourquoi un état partiel est nécessaire</h2>
+<p>Trajet testé : fichiers synthétiques → journal durable → création Kopia → interruption volontaire avant confirmation → état <code>partial</code> → reprise explicite → vérification → version finale.</p>
+<p>Git, Kopia et SQLite, la base locale du catalogue, ne forment pas une seule transaction. Un snapshot peut donc exister sans que la tâche soit terminée. « Partiel » ne signifie pas « sauvegarde complète » ; une source différente ne doit pas être rattachée silencieusement à l'ancienne tâche.</p>
+<p>Cette séquence décrit une injection d'erreur dans le programme, pas une simulation physique d'une coupure de disque.</p></section>
+<section><h2>Commande et résultat observé</h2>
+<pre>python3 -B scripts/desktop_budget.py --smart-storage -- ~/.cargo/bin/cargo test -p weka-snapshot --features kopia-integration --test kopia_real --locked --offline -- --test-threads=1</pre>
+<p>Résultat : <b>4 réussis, 0 échec</b>. Exécution des tests : 28,83 secondes. Budget cumulé enregistré après la commande : 148,9 / 2 700 secondes ; sorties générées : 3 921,1 Mio ; croissance des caches : 0,5 Mio. La croissance des caches n'est pas une mesure exacte du trafic réseau.</p>
+<p>Les nouvelles données de test restent sous <code>.weka-test-runs/smart-&lt;UUID&gt;</code>. Aucun accès au trousseau utilisateur, aucun disque externe réel, aucune maintenance destructive et aucune publication pour cette recette.</p></section>
+<section><h2>Limites et contrôles restant à effectuer</h2>
+<ul>
+<li>Complément de clôture : le test du vrai pont Desktop vérifie maintenant le refus d'une mauvaise clé, d'une référence Git remplacée et d'une configuration Git exécutable. Le parcours Chrome/Rust/Kopia réussit en Snapshot et Hybride.</li>
+<li>Fenêtre native : le démarrage et l'échange fenêtre/Rust ont été retestés sur le bundle reconstruit ; le parcours Smart Storage intégral reste testé dans Chrome, pas dans WebKit natif.</li>
+<li>Pas de coupure physique, de disque plein, de reconstruction complète du catalogue perdu ou de test Windows/macOS dans ce lot.</li>
+<li>Le cas source modifiée conserve l'artefact, mais ne fournit pas une interface de récupération de cet artefact isolé.</li>
+<li>Le refus du mauvais secret est testé sans imposer un code d'erreur d'authentification précis.</li>
+<li>Formatage, Clippy, tests et documentation ont été complétés : voir le <a href="../releases/v0.3.0.md">bilan local v0.3.0</a> et le <a href="../user-guide/smart-storage.md">guide de récupération et ses limites</a>. Les mesures ci-dessus sont celles de la première recette de pannes, pas le compteur final.</li>
+</ul></section>
+<footer><p>Références locales : <a href="v0.3.0-plan.md">plan autorisé</a> · <a href="../../crates/weka-snapshot/tests/kopia_real.rs">tests reproductibles</a> · <a href="../architecture/MASTER_SPEC.md">spécification</a>.</p>
+<p>Document autonome, sans script, ressource distante ni télémétrie. Rendu navigateur non contrôlé pour ce document.</p></footer>
+</html>
