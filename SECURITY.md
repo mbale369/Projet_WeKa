@@ -7,6 +7,9 @@ Le bootstrap ne collecte pas de télémétrie et ne contacte aucun service dans
 ses tests. Git et Kopia sont des processus externes ; leurs licences, versions,
 permissions et provenance devront être validées avant redistribution.
 
+Dernier contrôle interne : [audit du 25 décembre 2026](docs/setup/security-audit-2026-12.md).
+Installez le paquet publié à cette date ou après : il corrige des failles.
+
 Pour une vulnérabilité, préparer un rapport local expurgé. Aucun canal privé
 du mainteneur n'est encore défini : ne pas publier de détails exploitables ni
 inventer une adresse de sécurité ; convenir d'un canal avant envoi.

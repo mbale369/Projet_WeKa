@@ -6,7 +6,7 @@ environnement Python, serveur ou doublon Git/Kopia ajouté.
 
 | Dépendance directe | Version | Provenance / licence déclarée | Rôle |
 |---|---|---|---|
-| serde / serde_json | 1.0.229 / 1.0.154 | crates.io, MIT OR Apache-2.0 | Contrats et manifests JSON |
+| serde / serde_json | 1.0.229 / 1.0.157 (depuis le 25/12/2026) | crates.io, MIT OR Apache-2.0 | Contrats et manifests JSON |
 | uuid | 1.29.0 | crates.io, Apache-2.0 OR MIT | Identifiants aléatoires |
 | rusqlite | 0.41.1 | crates.io, MIT | SQLite système, pas de nouvelle copie bundled |
 | Tokio | 1.54.1 | crates.io, MIT | Processus Git avec délais et sondes D-Bus |

@@ -136,10 +136,7 @@ impl<P: DriveProvider> Storage for VaultStorage<P> {
                 "Vault must be direct child of approved mount",
             ));
         }
-        let stored: Vault = serde_json::from_slice(&std::fs::read(weka_security::child(
-            &vault.path,
-            Path::new("vault.json"),
-        )?)?)?;
+        let stored = stored_vault(&weka_security::child(&vault.path, Path::new("vault.json"))?)?;
         if stored.schema != 1
             || vault.schema != 1
             || stored.id != vault.id
@@ -152,6 +149,14 @@ impl<P: DriveProvider> Storage for VaultStorage<P> {
         }
         for p in ["git", "manifests", ".weka.lock"] {
             weka_security::child(&vault.path, Path::new(p))?;
+        }
+        if vault
+            .path
+            .join(".weka.lock")
+            .symlink_metadata()
+            .is_ok_and(|m| !m.is_file())
+        {
+            return Err(Error::new("vault_changed", "Vault lock is not a file"));
         }
         let directory = File::open(&vault.path)?;
         let root = pinned_directory(&directory)?;
@@ -173,6 +178,11 @@ impl<P: DriveProvider> Storage for VaultStorage<P> {
         guard.check()?;
         Ok(Box::new(guard))
     }
+}
+fn stored_vault(path: &Path) -> Result<Vault> {
+    let text = signature::bounded(path)?
+        .ok_or_else(|| Error::new("vault_changed", "Vault metadata missing"))?;
+    Ok(serde_json::from_str(&text)?)
 }
 /// `vault.json` keeps the mount point of its first use. The catalogue may follow
 /// the signed disk elsewhere, but volume, format and folder name never change.
@@ -250,7 +260,7 @@ impl<P: DriveProvider> VaultSession for Guard<'_, P> {
                 return Err(Error::new("vault_changed", "Vault directory was replaced"));
             }
         }
-        let stored: Vault = serde_json::from_slice(&std::fs::read(self.root.join("vault.json"))?)?;
+        let stored = stored_vault(&self.child(Path::new("vault.json"))?)?;
         if stored.schema != 1 || stored.id != self.vault.id || !describes(&stored, &self.vault) {
             return Err(Error::new("vault_changed", "Vault identifier changed"));
         }
@@ -271,7 +281,11 @@ impl<P: DriveProvider> VaultSession for Guard<'_, P> {
         }
         let encoded = serde_json::to_vec_pretty(&public)?;
         if target.exists() {
-            if std::fs::read(&target)? == encoded {
+            let existing = target.metadata()?;
+            if existing.is_file()
+                && existing.len() == encoded.len() as u64
+                && std::fs::read(&target)? == encoded
+            {
                 return self.check();
             }
             return Err(Error::new(

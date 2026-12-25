@@ -185,7 +185,7 @@ Il teste notamment l'interdiction des écritures et des projets non autorisés, 
 catalogue inchangé, les champs minimisés, un message trop grand suivi d'un ping,
 le refus des liens symboliques et d'un schéma futur.
 
-Recettes complémentaires : `scripts/test_mcp_writes.py` (Git/Snapshot/Hybride réels,
+Recettes complémentaires : `scripts/test_mcp_attacks.py` (client hostile), `scripts/test_mcp_writes.py` (Git/Snapshot/Hybride réels,
 CLI interactive séparée simulée sur un pseudo-terminal de fixture) et
 `scripts/test_mcp_clients.py` (clients installés, profils isolés, pas de modèle).
 La première nécessite une construction dédiée avec `weka-mcp-server/fixture-harness`

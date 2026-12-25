@@ -214,7 +214,7 @@ fn hybrid_verify_requires_both_git_and_kopia_through_desktop_plans() {
             })
             .unwrap_err()
             .code,
-        "unsupported_filter"
+        "unsafe_git_config"
     );
     assert_eq!(
         std::fs::read(source.join("data.txt")).unwrap(),
@@ -793,4 +793,64 @@ fn new_catalogue_follows_the_computer_language_and_theme() {
     let automatic: Preferences =
         serde_json::from_value(json!({"language":"auto","theme":"auto","compact":false})).unwrap();
     assert!(automatic.validate().is_ok());
+}
+
+/// A trapped disk must be refused quickly, never freeze the application.
+#[test]
+fn pipes_and_huge_files_on_the_disk_are_refused_without_blocking() {
+    for (file, huge) in [
+        ("vault.json", false),
+        ("vault.json", true),
+        ("signature.json", false),
+        ("signature.json", true),
+        (".weka.lock", false),
+    ] {
+        let (session, root, source) = setup();
+        let project = session
+            .call(Request::AddProject {
+                name: "Trapped".into(),
+                path: source,
+            })
+            .unwrap();
+        let vault = apply(
+            &session,
+            Action::Initialize {
+                mount: root.join("mount"),
+                name: "vault".into(),
+            },
+        );
+        let path = root.join("mount/vault").join(file);
+        if path.exists() {
+            std::fs::rename(&path, root.join("kept")).unwrap();
+        }
+        if huge {
+            // Sparse: announces 1 TiB without using the disk.
+            let file = std::fs::File::create(&path).unwrap();
+            file.set_len(1 << 40).unwrap();
+        } else {
+            let made = Command::new("/usr/bin/mkfifo").arg(&path).status().unwrap();
+            assert!(made.success());
+        }
+        let action = Action::Sync {
+            projects: vec![project["id"].as_str().unwrap().into()],
+            vault_id: vault["id"].as_str().unwrap().into(),
+            message: String::new(),
+        };
+        let (sender, receiver) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            session.call(Request::Snapshot).unwrap();
+            let refused = plan(&session, action)
+                .and_then(|plan| {
+                    session.call(Request::Apply {
+                        plan_id: plan["id"].as_str().unwrap().into(),
+                    })
+                })
+                .map_or(true, |done| !done["results"][0]["error"].is_null());
+            sender.send(refused).unwrap();
+        });
+        let refused = receiver
+            .recv_timeout(Duration::from_secs(20))
+            .unwrap_or_else(|_| panic!("{file} blocked the application"));
+        assert!(refused, "{file} was accepted");
+    }
 }

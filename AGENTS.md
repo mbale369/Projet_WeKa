@@ -79,6 +79,8 @@ Avant de créer un fichier, lire cette carte, les instructions applicables et la
   `target/package/` ; guide public court `docs/user-guide/installation.md`, état
   technique `docs/setup/project-status.md`. Construction locale : `docs/user-guide/install-linux.md` ; priorités d'usage réel :
   `docs/architecture/improvement-roadmap.html`. `CLAUDE.md` importe seulement ce fichier.
+- Réglages Git : tout accès à un projet ou à une sauvegarde passe par
+  `crates/weka-git/src/guard.rs` ; attaques dans `crates/weka-git/tests/hostile.rs`.
 - `docs/mcp/` : lancement, périmètre et limites de l'intégration MCP, sans profils utilisateurs.
 - `scripts/` : contrôles et preuves auxiliaires ; `tests/fixtures/` et
   `tests/integration/` : politique/ancienne preuve Git Python.

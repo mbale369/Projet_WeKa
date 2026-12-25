@@ -9,6 +9,7 @@ use std::{
 };
 use weka_core::{Drive, Error, Result, Vault, VaultSession};
 
+const LIMIT: u64 = 64 * 1024;
 const FILE: &str = "signature.json";
 const CONTEXT: &str = "weka disk signature v1";
 
@@ -79,14 +80,18 @@ impl DiskKey {
         Ok(blake3::keyed_hash(&self.0, &message))
     }
 }
-fn bounded(path: &Path) -> Result<Option<String>> {
+/// Small regular file only: a pipe or an endless file on a disk must not block WeKa.
+pub(crate) fn bounded(path: &Path) -> Result<Option<String>> {
+    if path.symlink_metadata().is_ok_and(|m| !m.is_file()) {
+        return Err(Error::new("disk_signature", "Expected a regular file"));
+    }
     let file = match File::open(path) {
         Ok(file) => file,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e.into()),
     };
     let mut text = String::new();
-    if file.take(4097).read_to_string(&mut text).is_err() || text.len() > 4096 {
+    if file.take(LIMIT + 1).read_to_string(&mut text).is_err() || text.len() as u64 > LIMIT {
         return Err(Error::new("disk_signature", "Unreadable signature data"));
     }
     Ok(Some(text))

@@ -1,5 +1,6 @@
 //! Git CLI adapter. No shell, remote edits or force-push; backups never commit.
 //! Recording a version on explicit request lives in `local`.
+mod guard;
 pub mod local;
 use std::{
     path::{Path, PathBuf},
@@ -120,6 +121,8 @@ impl Git {
                 .env("GIT_TERMINAL_PROMPT", "0")
                 .env("GIT_ALLOW_PROTOCOL", "file")
                 .env("GIT_OPTIONAL_LOCKS", "0")
+                .env("GIT_NO_LAZY_FETCH", "1")
+                .env("GIT_ATTR_NOSYSTEM", "1")
                 .env("LC_ALL", "C.UTF-8")
                 .args([
                     "-c",
@@ -259,6 +262,7 @@ pub fn parse_status(bytes: &[u8]) -> Result<Vec<Change>> {
 impl GitEngine for Git {
     fn inspect(&self, source: &Path) -> Result<Scan> {
         let source = weka_security::no_symlinks(source)?;
+        self.guard_source(&source)?;
         let top = self.text(&source, &["rev-parse", "--show-toplevel"])?;
         if Path::new(&top).canonicalize()? != source {
             return Err(Error::new("git_root", "Select repository root"));
@@ -293,15 +297,6 @@ impl GitEngine for Git {
             return Err(Error::new(
                 "unsupported_submodules",
                 "Gitlink objects require an explicit submodule policy",
-            ));
-        }
-        if self
-            .text(&source, &["config", "--get-regexp", "^filter\\."])
-            .is_ok_and(|v| !v.is_empty())
-        {
-            return Err(Error::new(
-                "unsupported_filter",
-                "Configured Git filters can execute commands; refused in Foundation",
             ));
         }
         if self
@@ -346,6 +341,7 @@ impl GitEngine for Git {
         })
     }
     fn backup(&self, source: &Path, bare: &Path, v: &Version) -> Result<()> {
+        self.guard_source(source)?;
         if !bare.exists() {
             let parent = bare
                 .parent()
@@ -360,6 +356,8 @@ impl GitEngine for Git {
                 ],
             )?;
         }
+        // Before the push: Git would already run what a trapped disk contains.
+        self.guard_backup(bare)?;
         let refspec = format!("{}:{}", v.git_commit_id, v.git_ref);
         self.run(
             source,
@@ -374,38 +372,24 @@ impl GitEngine for Git {
         self.verify(bare, v)
     }
     fn verify(&self, bare: &Path, v: &Version) -> Result<()> {
-        if self
-            .text(
-                bare,
-                &[
-                    "config",
-                    "--get-regexp",
-                    "^(uploadpack\\.packobjectshook|core\\.alternaterefscommand|filter\\.)",
-                ],
-            )
-            .is_ok_and(|v| !v.is_empty())
-        {
-            return Err(Error::new(
-                "unsupported_filter",
-                "Executable Git configuration refused",
-            ));
-        }
+        self.guard_backup(bare)?;
         weka_core::valid_id(&v.project_id)?;
         weka_core::valid_id(&v.id)?;
         if v.git_ref != format!("refs/heads/weka/{}", v.id) {
             return Err(Error::new("invalid_data", "Invalid immutable Git ref"));
         }
-        let actual = self.text(bare, &["rev-parse", "--verify", &v.git_ref])?;
+        let actual = self.text(bare, &["--git-dir=.", "rev-parse", "--verify", &v.git_ref])?;
         if actual != v.git_commit_id {
             return Err(Error::new("integrity", "Git commit identity mismatch"));
         }
-        self.text(bare, &["fsck", "--strict", "--no-reflogs"])?;
+        self.text(bare, &["--git-dir=.", "fsck", "--strict", "--no-reflogs"])?;
         Ok(())
     }
     fn restore(&self, bare: &Path, v: &Version, target: &Path) -> Result<()> {
         if target.symlink_metadata().is_ok() {
             return Err(Error::new("target_exists", "Target exists"));
         }
+        self.guard_backup(bare)?;
         let parent = weka_security::no_symlinks(
             target
                 .parent()
@@ -480,6 +464,7 @@ impl GitEngine for Git {
     }
     fn compare(&self, source: &Path, base: Option<&str>, head: &str) -> Result<Vec<Change>> {
         validate_oid(head)?;
+        self.guard_source(source)?;
         let mut out = Vec::new();
         if let Some(base) = base {
             validate_oid(base)?;

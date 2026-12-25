@@ -231,6 +231,7 @@
     "symlink": "Les liens symboliques dans ce chemin ne sont pas autorisés.",
     "unsupported_lfs": "Les objets Git LFS ne sont pas pris en charge dans cette version.",
     "unsupported_submodules": "Les sous-modules Git nécessitent une politique qui n’est pas encore disponible.",
+    "unsafe_git_config": "WeKa a refusé ce projet ou ce disque : ses réglages Git peuvent lancer un programme ou détourner des fichiers. Rien n’a été exécuté.",
     "unsupported_filter": "Ce dépôt configure un filtre Git exécutable non pris en charge.",
     "binary_diff": "Fichier binaire ou non UTF-8 : pas de diff ligne par ligne.",
     "diff_limit": "Cet aperçu dépasse la limite de 128 Kio.",

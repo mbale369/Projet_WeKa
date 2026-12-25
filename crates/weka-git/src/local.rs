@@ -67,6 +67,7 @@ impl Git {
         if !path.is_dir() {
             return Err(Error::new("folder_missing", "Choose an existing folder"));
         }
+        self.guard_source(&path)?;
         let Ok(top) = self.text(&path, &["rev-parse", "--show-toplevel"]) else {
             if path.join(".git").symlink_metadata().is_ok() {
                 return Err(Error::new("git_failed", "Existing .git is not readable"));
@@ -156,9 +157,8 @@ impl Git {
             self.text(path, &["init", "--initial-branch=main", "--template="])?;
         }
         // Kept in .git so that no file is added among the person's own files.
-        let info = path.join(".git/info");
-        std::fs::create_dir_all(&info)?;
-        let exclude = info.join("exclude");
+        let exclude = weka_security::child(path, Path::new(".git/info/exclude"))?;
+        std::fs::create_dir_all(path.join(".git/info"))?;
         if !exclude.exists() {
             let lines = REBUILDABLE.map(|name| format!("{name}/\n")).concat();
             std::fs::write(exclude, lines)?;
@@ -217,6 +217,7 @@ impl Git {
         self.text(path, &["rev-parse", "--verify", "HEAD^{commit}"])
     }
     pub fn history(&self, path: &Path, limit: usize) -> Result<Vec<Commit>> {
+        self.guard_source(path)?;
         let bytes = self.run(
             path,
             &[
@@ -251,6 +252,7 @@ impl Git {
     }
     pub fn show_commit(&self, path: &Path, id: &str) -> Result<String> {
         validate_oid(id)?;
+        self.guard_source(path)?;
         let text = self.run(
             path,
             &[
@@ -275,6 +277,7 @@ impl Git {
                 ["readme.md", "readme.txt", "readme"].contains(&f.to_ascii_lowercase().as_str())
             })
         })?;
+        self.guard_source(path).ok()?;
         let object = format!("HEAD:{}", name.to_str()?);
         let text = self.run(path, &["show".as_ref(), object.as_ref()]).ok()?;
         Some(preview(text))

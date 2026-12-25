@@ -1,5 +1,14 @@
 # Changelog
 
+## Audit de sécurité — 2026-12-25
+- Corrigé : un projet ou un disque piégé pouvait faire exécuter une commande par
+  Git, détourner une sauvegarde, enregistrer des fichiers hors du projet ou bloquer WeKa.
+- Contrôle des réglages Git avant chaque opération ; sauvegarde du disque refusée si
+  elle contient autre chose que ce que WeKa crée. Nouveau code `unsafe_git_config`.
+- Caractères invisibles affichés en clair par la CLI, notamment avant une approbation.
+- `serde_json` 1.0.157 et Vite 8.3.7. Attaques conservées comme tests.
+- Bilan et limites : `docs/setup/security-audit-2026-12.md`. Paquet 0.4.0 reconstruit.
+
 ## Code source publié — 2026-12-25
 - Dépôt public, sans chemins personnels, inventaire du PC ni anciennes captures.
 

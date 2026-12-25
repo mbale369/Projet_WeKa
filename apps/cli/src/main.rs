@@ -110,7 +110,7 @@ fn agent_plan_command(dir: &Path, command: &AgentPlanCommand) -> Result<serde_js
         ));
     }
     let reviewed = session.review_agent_plan(id)?;
-    eprintln!("{}", serde_json::to_string_pretty(&reviewed)?);
+    eprintln!("{}", visible(&serde_json::to_string_pretty(&reviewed)?));
     eprintln!("Type exactly {verb} {id} to decide this specific plan. Anything else refuses.");
     std::io::stderr().flush()?;
     let mut decision = String::new();
@@ -425,17 +425,35 @@ fn run(args: Args) -> Result<serde_json::Value> {
         Command::Drive { .. } => unreachable!(),
     }
 }
+/// Escapes characters that could hide or reorder text on the terminal. They only
+/// occur inside JSON strings, so the output keeps the same meaning.
+fn visible(json: &str) -> String {
+    let mut out = String::with_capacity(json.len());
+    for c in json.chars() {
+        let hidden = c.is_control() && c != '\n'
+            || matches!(c, '\u{ad}' | '\u{61c}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}'
+                | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{e0000}'..='\u{e007f}');
+        if hidden {
+            for unit in c.encode_utf16(&mut [0; 2]) {
+                out.push_str(&format!("\\u{unit:04x}"));
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
 fn main() {
     let args = Args::parse();
     let json = args.json;
     match run(args) {
         Ok(value) => println!(
             "{}",
-            if json {
+            visible(&if json {
                 value.to_string()
             } else {
                 serde_json::to_string_pretty(&value).expect("JSON Value serializes")
-            }
+            })
         ),
         Err(e) => {
             if json {
@@ -449,5 +467,19 @@ fn main() {
                 _ => 1,
             });
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn hidden_characters_are_shown_and_json_is_unchanged() {
+        let value = serde_json::json!({"message": "ok \u{202e}\u{9b}2J\u{7f}\u{e0041} é 日本"});
+        let shown = super::visible(&serde_json::to_string_pretty(&value).unwrap());
+        assert!(shown.contains("\\u202e\\u009b2J\\u007f\\udb40\\udc41 é 日本"));
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&shown).unwrap(),
+            value
+        );
     }
 }

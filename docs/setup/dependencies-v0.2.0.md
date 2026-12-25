@@ -11,7 +11,7 @@ Cargo : aucun paquet système, SDK, runtime, plugin ou serveur MCP ajouté.
 | API/CLI Tauri npm | 2.12.4 | Apache-2.0 OR MIT ; archives en cache réutilisées |
 | React / react-dom | 19.3.1 | MIT ; cache réutilisé, UI et build testés |
 | TypeScript | 5.9.3 | Apache-2.0 ; version existante compatible, typage strict validé |
-| Vite / plugin React | 8.3.5 / 6.3.1 | MIT ; Node requis >=20.19 ou >=22.12, runtime 24 validé |
+| Vite / plugin React | 8.3.7 (depuis le 25/12/2026) / 6.3.1 | MIT ; Node requis >=20.19 ou >=22.12, runtime 24 validé |
 | Tailwind / plugin Vite | 4.3.5 | MIT ; génération locale, pas de CDN |
 | Zustand | 5.1.0 | MIT ; état de vue uniquement |
 | Lucide React | 1.87.0 | ISC ; icônes, pas le logo final |
