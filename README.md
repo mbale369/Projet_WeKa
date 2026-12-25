@@ -56,6 +56,7 @@ Pour revenir en arrière : **Sauvegardes → Restaurer**. WeKa crée un nouveau 
 ## À savoir
 
 - WeKa est **expérimental** : gardez toujours une deuxième copie ailleurs.
+- Nos essais utilisent un **disque simulé**. WeKa n'a pas encore été testé avec un vrai disque externe.
 - Le disque externe doit être au format **ext4**. [Vérifier mon disque](docs/user-guide/installation.md#mon-disque-est-il-au-bon-format-)
 - En mode *Git*, les versions ne sont pas chiffrées. En mode *Snapshot*, les fichiers le sont.
 
