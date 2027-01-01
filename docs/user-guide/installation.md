@@ -18,6 +18,8 @@ cd "$(xdg-user-dir DOWNLOAD)" && sudo apt install ./weka_0.4.0_amd64.deb
 
 Téléchargez le nouveau fichier et installez-le de la même façon. Vos projets et vos sauvegardes restent en place.
 
+Le numéro peut rester 0.4.0 : la [page de téléchargement](https://github.com/mbale369/Projet_WeKa/releases/tag/v0.4.0) indique la date de la dernière mise à jour.
+
 ## Désinstaller
 
 ```sh
@@ -45,7 +47,9 @@ Vidéos, plans 3D, photos : utilisez le mode **Snapshot**.
 2. Choisissez un mot de passe et **notez-le ailleurs**. Sans lui, vos fichiers peuvent être perdus.
 3. Dans **Ajouter un projet → Options avancées**, choisissez **Snapshot**.
 
-Limite : 2 Gio et 100 000 fichiers par projet.
+Si votre dossier contient des raccourcis (liens symboliques), WeKa les montre. Cliquez sur **Laisser ces raccourcis de côté**.
+
+Limite : 2 Gio et 100 000 fichiers par projet. La première copie peut prendre plusieurs minutes : laissez le disque branché.
 
 ## Windows et Mac
 
@@ -58,6 +62,8 @@ Limite : 2 Gio et 100 000 fichiers par projet.
 | WeKa ne voit pas mon disque | Ouvrez-le une fois dans **Fichiers**, puis revenez dans WeKa. |
 | « Ce disque est au format exfat » | Voir [le format du disque](#mon-disque-est-il-au-bon-format-). |
 | « Des changements non enregistrés » | Cliquez d'abord sur **Enregistrer une version**. |
+| « … ne seront PAS sauvegardés » | Le fichier `.gitignore` les écarte. Utilisez le mode [Snapshot](#sauvegarder-de-gros-fichiers) pour tout garder. |
+| « La copie a pris trop de temps » | Vérifiez que le disque est bien branché, puis recommencez. |
 | WeKa est en anglais | **Settings → Language → Français**. |
 
 ## Vérifier le téléchargement (facultatif)

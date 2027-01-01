@@ -88,6 +88,28 @@ describe('Desktop UI boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: fr.submit }));
     await waitFor(() => expect(vi.mocked(call).mock.calls.some(([r]) => r.op === 'plan' && r.action.kind === 'create_repo' && r.action.path === '/home/test/Mon projet')).toBe(true));
   });
+  it('warns about files .gitignore leaves out and offers to leave shortcuts out', async () => {
+    const base = vi.mocked(call).getMockImplementation()!;
+    vi.mocked(call).mockImplementation(async <T,>(request: Request) => {
+      if (request.op !== 'plan' || request.action.kind !== 'register') return base(request) as Promise<T>;
+      const { name, path, mode, exclusions } = request.action, links = exclusions.includes('media/assets') ? [] : ['media/assets'];
+      return { id: 'p', expires_at_ms: Date.now() + 1000, preview: { kind: 'register', name, target: path, mode, exclusions, links, left_out: { total: 2, bytes: 5300, paths: ['exports', 'film.mov'] } } } as T;
+    });
+    render(<App />); await screen.findByText('Projet Atlas');
+    fireEvent.click(screen.getByRole('button', { name: fr.add }));
+    fireEvent.change(screen.getByLabelText(fr.path), { target: { value: '/home/test/Videos' } });
+    fireEvent.change(screen.getByLabelText(fr.name), { target: { value: 'Videos' } });
+    fireEvent.change(screen.getByLabelText(fr.mode), { target: { value: 'snapshot' } });
+    fireEvent.click(screen.getByRole('button', { name: fr.review }));
+    expect(await screen.findByText(/^2 élément/)).toBeTruthy();
+    expect(screen.getByText('exports, film.mov')).toBeTruthy();
+    const confirm = () => screen.getByRole<HTMLButtonElement>('button', { name: fr.ui.confirm.register });
+    expect(confirm().disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: fr.easy.linksExclude }));
+    await waitFor(() => expect(confirm().disabled).toBe(false));
+    expect(vi.mocked(call).mock.calls.some(([r]) => r.op === 'plan' && r.action.kind === 'register' && r.action.name === 'Videos' && r.action.exclusions.join() === '.git,media/assets')).toBe(true);
+    expect(vi.mocked(call).mock.calls.some(([r]) => r.op === 'apply')).toBe(false);
+  });
   it('provides a labelled keyboard shortcut to the main content in both languages', async () => {
     render(<App />); await screen.findByText('Projet Atlas');
     const skip = screen.getByRole('link', { name: 'Aller au contenu principal' });

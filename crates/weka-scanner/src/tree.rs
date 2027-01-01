@@ -1,5 +1,10 @@
 //! Bounded source walking. Metadata for display; content hashing for explicit jobs.
-use std::{fs, io::Read, path::Path, time::UNIX_EPOCH};
+use std::{
+    fs,
+    io::Read,
+    path::{Path, PathBuf},
+    time::UNIX_EPOCH,
+};
 use weka_core::{Error, Project, Result, SourceEntry, SourceStamp};
 pub fn inspect(project: &Project, hash: bool) -> Result<SourceStamp> {
     weka_core::validate_exclusions(&project.exclusions)?;
@@ -29,7 +34,10 @@ pub fn inspect(project: &Project, hash: bool) -> Result<SourceStamp> {
             if weka_security::is_link_or_reparse(&metadata) {
                 return Err(Error::new(
                     "symlink",
-                    "Symlink refused unless explicitly excluded",
+                    format!(
+                        "Symlink refused unless explicitly excluded: {}",
+                        relative.display()
+                    ),
                 ));
             }
             if device(&path)? != dev_number {
@@ -126,6 +134,36 @@ pub fn inspect(project: &Project, hash: bool) -> Result<SourceStamp> {
         metadata_digest,
         content_digest,
     })
+}
+/// Links that `inspect` would refuse, so a person can leave them out at once.
+pub fn links(project: &Project) -> Result<Vec<PathBuf>> {
+    let root = weka_security::no_symlinks(&project.path)?;
+    let mut pending = vec![root.clone()];
+    let mut found = Vec::new();
+    let mut seen = 0usize;
+    while let Some(dir) = pending.pop() {
+        for child in fs::read_dir(dir)? {
+            let path = child?.path();
+            let relative = path
+                .strip_prefix(&root)
+                .map_err(|_| Error::new("unsafe_path", "Path outside source"))?;
+            if project.exclusions.iter().any(|p| relative.starts_with(p)) {
+                continue;
+            }
+            seen += 1;
+            if seen > 100_000 {
+                return Err(Error::new("scan_limit", "Source exceeds 100000 entries"));
+            }
+            let metadata = path.symlink_metadata()?;
+            if weka_security::is_link_or_reparse(&metadata) {
+                found.push(relative.to_owned());
+            } else if metadata.is_dir() {
+                pending.push(path);
+            }
+        }
+    }
+    found.sort();
+    Ok(found)
 }
 fn device(path: &Path) -> Result<u64> {
     #[cfg(unix)]

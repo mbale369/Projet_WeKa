@@ -6,6 +6,7 @@ environnement Python, serveur ou doublon Git/Kopia ajouté.
 
 | Dépendance directe | Version | Provenance / licence déclarée | Rôle |
 |---|---|---|---|
+| rustix | 1.1.6 (direct depuis le 01/01/2027, déjà présent) | crates.io, Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | Arrêt des programmes lancés par Git |
 | serde / serde_json | 1.0.229 / 1.0.157 (depuis le 25/12/2026) | crates.io, MIT OR Apache-2.0 | Contrats et manifests JSON |
 | uuid | 1.29.0 | crates.io, Apache-2.0 OR MIT | Identifiants aléatoires |
 | rusqlite | 0.41.1 | crates.io, MIT | SQLite système, pas de nouvelle copie bundled |

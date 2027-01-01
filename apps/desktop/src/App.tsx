@@ -3,7 +3,7 @@ import { LayoutDashboard, FolderGit2, GitBranch, History, HardDrive, Settings, F
 import { Button } from './components/ui/button';
 import { Modal } from './components/ui/dialog';
 import { Badge, DetailPanel, Mark, ProjectList, SearchField, SettingsPanel, StateBadge, StorageCard, StoragePanel, VersionList, modeLabel,projectState as evidenceState } from './components/panels';
-import { DEFAULT_VAULT, NewDisks, StatusCard, Steps, VaultSelect, diskKey, diskName, mountedVolume } from './components/easy';
+import { DEFAULT_VAULT, LeftOutNotice, NewDisks, StatusCard, Steps, VaultSelect, diskKey, diskName, mountedVolume } from './components/easy';
 import { call, apiError } from './lib/api';
 import type { Action, Detail, Plan, Project, Route, Snapshot, Version } from './lib/types';
 import { chosenLanguage, chosenTheme, systemLanguage, useSystemTheme } from './lib/system';
@@ -127,6 +127,13 @@ export default function App() {
     else if (form.kind === 'policy') { setForm(null); await prepare({kind:'policy',project_id:state.selected,exclusions:parsedExclusions()}); }
     else { const action: Action = form.kind === 'initialize' ? { kind: 'initialize', mount: form.mount ?? '', name } : { kind: 'restore', version_id: form.version?.id ?? '', target: path }; setForm(null); await prepare(action); }
   }
+  /** Same plan again, with the refused shortcuts left out. Nothing is registered yet. */
+  async function excludeLinks() {
+    if (!plan) return;
+    const { kind, links = [], exclusions = [], name: title = '', target = '', mode: chosen = 'snapshot', project } = plan.preview;
+    const all = [...exclusions, ...links];
+    await prepare(kind === 'policy' && project ? { kind, project_id: project.id, exclusions: all } : { kind: 'register', name: title, path: target, mode: chosen, exclusions: all });
+  }
   async function applyPlan() {
     if (!plan) return;
     const credential=password;setPassword('');
@@ -208,7 +215,9 @@ export default function App() {
       {plan && <>
         <h3>{plan.preview.kind === 'sync' ? t.planSync : plan.preview.kind === 'create_repo' ? t.easy.planCreate : plan.preview.kind === 'commit' ? plan.preview.vault ? t.easy.planCommitCopy : t.easy.planCommit : plan.preview.kind === 'sign' ? t.easy.planSign : plan.preview.kind === 'initialize' ? t.planInitialize : plan.preview.kind === 'restore' ? t.planRestore : plan.preview.kind === 'register' ? t.smart.register : plan.preview.kind === 'setup_snapshots' ? t.smart.setupTitle : plan.preview.kind === 'policy' ? t.smart.policyTitle : plan.preview.kind === 'resume' ? t.smart.resumeTitle : plan.preview.kind === 'verify' ? t.smart.verifyTitle : t.planArchive}</h3>
         {plan.preview.catalogue_format_upgrade && <p className="notice">{t.smart.upgrade}</p>}
-        {plan.preview.projects?.map((p) => <div className="plan-project" key={p.id}><strong>{p.name}</strong><p className="path small">{p.path}</p><code className="commit">{p.mode === 'git' || !p.mode ? t.commit : t.smart.fingerprint}: {p.head}</code><pre>{p.exclusions?.join('\n')}</pre></div>)}
+        {plan.preview.projects?.map((p) => <div className="plan-project" key={p.id}><strong>{p.name}</strong><p className="path small">{p.path}</p><code className="commit">{p.mode === 'git' || !p.mode ? t.commit : t.smart.fingerprint}: {p.head}</code><pre>{p.exclusions?.join('\n')}</pre><LeftOutNotice t={t} language={language} value={p.left_out} /></div>)}
+        <LeftOutNotice t={t} language={language} value={plan.preview.left_out} />
+        {!!plan.preview.links?.length && !busy && <div className="notice error"><AlertTriangle aria-hidden="true" /><div><strong>{t.easy.links}</strong><p className="path">{plan.preview.links.slice(0, 20).join(', ')}{plan.preview.links.length > 20 && ` … (${plan.preview.links.length})`}</p><p className="small">{t.easy.linksHelp}</p><Button size="sm" onClick={() => { void excludeLinks(); }}>{t.easy.linksExclude}</Button></div></div>}
         {['create_repo', 'commit'].includes(plan.preview.kind) && <><p><strong>« {plan.preview.message} »</strong> · {plan.preview.files_total} {t.easy.filesCount}</p>
           {!!plan.preview.changes?.length && <ul className="plan-files small">{plan.preview.changes.map((change) => <li className="path" key={change.path}>{t[change.kind as 'added' | 'modified' | 'deleted'] ?? t.modified} — {change.path}</li>)}</ul>}
           {!!plan.preview.ignored?.length && <p className="small muted path">{t.easy.ignored} {plan.preview.ignored.join(', ')}</p>}
@@ -221,7 +230,7 @@ export default function App() {
         {plan.preview.kind === 'setup_snapshots' && !busy && <section className="stack"><p className="notice">{t.smart.setupWarning}</p><label>{t.smart.password}<input type="password" value={password} onChange={(e)=>setPassword(e.target.value)} minLength={12} maxLength={1024} autoComplete="off" /></label><label className="checkbox"><input type="checkbox" checked={recoveryAck} onChange={(e)=>setRecoveryAck(e.target.checked)} />{t.smart.recoveryAck}</label></section>}
         <p className="small muted">{t.expires} {time(plan.expires_at_ms, language)}</p>
         {busy && <p role="status">{t.operationRunning}</p>}
-        <div className="modal-actions">{busy ? plan.preview.kind === 'sync' && <Button variant="outline" onClick={requestStop} disabled={stopRequested}>{stopRequested ? t.stopRequested : t.stopQueue}</Button> : <><Button variant="outline" onClick={closePlan} autoFocus>{t.cancel}</Button><Button data-confirm variant={plan.preview.kind === 'archive' ? 'destructive' : undefined} disabled={plan.preview.kind === 'setup_snapshots' && (password.length < 12 || !recoveryAck) || !!plan.preview.sensitive?.length && !sensitiveAck} onClick={() => { void applyPlan(); }}>{t.ui.confirm[plan.preview.kind as keyof typeof t.ui.confirm] ?? t.confirm}</Button></>}</div>
+        <div className="modal-actions">{busy ? plan.preview.kind === 'sync' && <Button variant="outline" onClick={requestStop} disabled={stopRequested}>{stopRequested ? t.stopRequested : t.stopQueue}</Button> : <><Button variant="outline" onClick={closePlan} autoFocus>{t.cancel}</Button><Button data-confirm variant={plan.preview.kind === 'archive' ? 'destructive' : undefined} disabled={plan.preview.kind === 'setup_snapshots' && (password.length < 12 || !recoveryAck) || !!plan.preview.sensitive?.length && !sensitiveAck || !!plan.preview.links?.length} onClick={() => { void applyPlan(); }}>{t.ui.confirm[plan.preview.kind as keyof typeof t.ui.confirm] ?? t.confirm}</Button></>}</div>
       </>}
     </Modal>
   </div>;

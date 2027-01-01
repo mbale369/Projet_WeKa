@@ -854,3 +854,89 @@ fn pipes_and_huge_files_on_the_disk_are_refused_without_blocking() {
         assert!(refused, "{file} was accepted");
     }
 }
+
+#[test]
+fn previews_name_what_gitignore_leaves_out() {
+    let (session, root, _source) = setup();
+    let vault = apply(
+        &session,
+        Action::Initialize {
+            mount: root.join("mount"),
+            name: "vault".into(),
+        },
+    );
+    let folder = root.join("studio");
+    for dir in ["exports", "node_modules/x", "scripts"] {
+        std::fs::create_dir_all(folder.join(dir)).unwrap();
+    }
+    std::fs::write(
+        folder.join(".gitignore"),
+        "exports/*\nnode_modules/\n*.mov\n",
+    )
+    .unwrap();
+    std::fs::write(folder.join("exports/film.mp4"), vec![1u8; 5000]).unwrap();
+    std::fs::write(folder.join("prise é.mov"), vec![2u8; 300]).unwrap();
+    std::fs::write(folder.join("node_modules/x/a.js"), "x").unwrap();
+    std::fs::write(folder.join("scripts/a.py"), "print(1)\n").unwrap();
+    let expected = json!({"total":2,"bytes":5300,"paths":["exports","prise é.mov"]});
+    let preview = |action: Action| {
+        let plan = session.call(Request::Plan { action }).unwrap();
+        plan["preview"].clone()
+    };
+    let create = Action::CreateRepo {
+        name: "Studio".into(),
+        path: folder.clone(),
+        message: "Première".into(),
+    };
+    assert_eq!(preview(create.clone())["left_out"], expected);
+    assert!(!folder.join(".git").exists(), "A preview writes nothing");
+    let id = apply(&session, create)["id"].as_str().unwrap().to_owned();
+    let vault_id = vault["id"].as_str().unwrap().to_owned();
+    let sync = preview(Action::Sync {
+        projects: vec![id.clone()],
+        vault_id,
+        message: String::new(),
+    });
+    assert_eq!(sync["projects"][0]["left_out"], expected);
+    std::fs::write(folder.join("scripts/a.py"), "print(2)\n").unwrap();
+    let commit = preview(Action::Commit {
+        project_id: id,
+        message: "Deux".into(),
+        vault_id: None,
+    });
+    assert_eq!(commit["left_out"], expected);
+}
+
+#[test]
+fn a_snapshot_preview_names_every_shortcut() {
+    let (session, _root, source) = setup();
+    std::fs::create_dir(source.join("media")).unwrap();
+    std::os::unix::fs::symlink("/nowhere", source.join("media/assets")).unwrap();
+    std::os::unix::fs::symlink("data.txt", source.join("raccourci")).unwrap();
+    let links = |exclusions: Vec<PathBuf>| {
+        let action = Action::Register {
+            name: "Liens".into(),
+            path: source.clone(),
+            mode: ProjectMode::Snapshot,
+            exclusions,
+        };
+        let plan = session.call(Request::Plan { action }).unwrap();
+        plan["preview"]["links"].clone()
+    };
+    assert_eq!(links(vec![]), json!(["media/assets", "raccourci"]));
+    assert_eq!(
+        links(vec!["media/assets".into(), "raccourci".into()]),
+        json!([])
+    );
+    let project = weka_core::Project {
+        id: weka_core::id(),
+        name: "Liens".into(),
+        path: source.clone(),
+        mode: ProjectMode::Snapshot,
+        archived: false,
+        exclusions: vec!["raccourci".into()],
+    };
+    let error = weka_scanner::tree::inspect(&project, false).unwrap_err();
+    assert_eq!(error.code, "symlink");
+    assert!(error.message.ends_with("media/assets"));
+}

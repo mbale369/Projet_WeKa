@@ -22,6 +22,8 @@ pub struct Kopia {
 }
 /// Installed by the Linux package, see `scripts/build_deb.py`.
 const PACKAGED_KOPIA: &str = "/usr/lib/weka/kopia";
+/// Copying, checking or restoring the 2 GiB allowed per project at 512 KiB/s.
+const TRANSFER: Duration = Duration::from_secs(120 + 4096);
 impl Kopia {
     pub fn installed(state: PathBuf, secrets: Arc<dyn SecretStore>) -> Result<Self> {
         if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
@@ -87,6 +89,16 @@ impl Kopia {
         secret: Option<&Secret>,
         args: &[OsString],
     ) -> Result<Vec<u8>> {
+        self.command_for(cwd, config, secret, args, self.timeout)
+    }
+    fn command_for(
+        &self,
+        cwd: &Path,
+        config: &Path,
+        secret: Option<&Secret>,
+        args: &[OsString],
+        timeout: Duration,
+    ) -> Result<Vec<u8>> {
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()?;
@@ -129,7 +141,7 @@ impl Kopia {
                 .stderr
                 .take()
                 .ok_or_else(|| Error::new("kopia_io", "Missing error pipe"))?;
-            let (status, bytes, _) = tokio::time::timeout(self.timeout, async {
+            let (status, bytes, _) = tokio::time::timeout(timeout, async {
                 let stdout = async {
                     let mut bytes = Vec::new();
                     output
@@ -415,7 +427,7 @@ impl SnapshotEngine for Kopia {
         )?;
         let _: serde_json::Value = serde_json::from_slice(&policy_json)?;
         fs::write(op.join("policy-validation.json"), policy_json)?;
-        let bytes = self.command(
+        let bytes = self.command_for(
             &op,
             &config,
             Some(&secret),
@@ -431,6 +443,7 @@ impl SnapshotEngine for Kopia {
                 "--tags".into(),
                 format!("weka-job:{job}").into(),
             ],
+            TRANSFER,
         )?;
         session.check()?;
         Self::artifact(&serde_json::from_slice(&bytes)?)
@@ -454,7 +467,7 @@ impl SnapshotEngine for Kopia {
     ) -> Result<()> {
         valid_artifact(artifact)?;
         let (op, config, secret) = self.context(vault, session, None)?;
-        self.command(
+        self.command_for(
             &op,
             &config,
             Some(&secret),
@@ -466,6 +479,7 @@ impl SnapshotEngine for Kopia {
                 "--file-parallelism=2".into(),
                 artifact.snapshot_id.clone().into(),
             ],
+            TRANSFER,
         )?;
         session.check()
     }
@@ -486,7 +500,7 @@ impl SnapshotEngine for Kopia {
                 .ok_or_else(|| Error::new("unsafe_path", "Target parent required"))?,
         )?;
         let (op, config, secret) = self.context(vault, session, None)?;
-        self.command(
+        self.command_for(
             &op,
             &config,
             Some(&secret),
@@ -500,6 +514,7 @@ impl SnapshotEngine for Kopia {
                 "--no-overwrite-directories".into(),
                 "--no-overwrite-symlinks".into(),
             ],
+            TRANSFER,
         )?;
         session.check()
     }

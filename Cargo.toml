@@ -27,6 +27,7 @@ futures-util = { version = "=0.3.34", default-features = false }
 sha2 = "=0.10.9"
 tauri = "=2.12.5"
 tauri-build = "=2.7.4"
+rustix = { version = "=1.1.6", features = ["process"] }
 zbus = { version = "=6.6.0", default-features = false, features = ["tokio", "proxy"] }
 tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "process", "time", "io-util"] }
 

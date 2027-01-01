@@ -13,6 +13,8 @@ Les preuves utilisent des données synthétiques, pas vos projets ou disques ré
 
 Les exclusions sont des chemins relatifs littéraux, un par ligne : `cache`, par
 exemple. Pas de wildcard ; `.gitignore` ne définit pas la politique Kopia.
+Un lien symbolique bloque la sauvegarde tant qu'il n'est pas exclu ; l'aperçu de l'ajout
+les nomme et propose de les exclure. Le fichier visé par le lien n'est pas copié.
 En Snapshot, `.git` n'est pas exclu implicitement : décider explicitement de sa copie.
 
 ## Parcours Desktop

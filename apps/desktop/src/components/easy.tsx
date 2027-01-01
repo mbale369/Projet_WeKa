@@ -1,9 +1,9 @@
 import { CheckCircle2, Circle, FolderOpen, HardDrive, Plus, ShieldCheck, AlertTriangle } from 'lucide-react';
-import type { Commit, Drive, SignatureState, Snapshot, Vault } from '../lib/types';
+import type { Commit, Drive, LeftOut, SignatureState, Snapshot, Vault } from '../lib/types';
 import type { Dictionary } from '../i18n';
 import { Button } from './ui/button';
 import { Badge } from './panels';
-import { date } from '../lib/utils';
+import { date, size } from '../lib/utils';
 
 export const DEFAULT_VAULT = 'WeKa-sauvegardes';
 export const mountedVolume = (data: Snapshot, vault?: Vault) => vault && data.volumes.find((v) => v.drive.volume_id === vault.drive.volume_id && v.drive.mount_root === vault.drive.mount_root);
@@ -58,4 +58,9 @@ export function NewDisks({ data, busy, t, onUse }: { data: Snapshot; busy: boole
 }
 export function Commits({ commits, saved, shown, language, busy, t, onShow }: { commits: Commit[]; saved: string[]; shown: string; language: string; busy: boolean; t: Dictionary; onShow: (id: string) => void }) {
   return <ol className="commits">{commits.map((commit) => <li key={commit.id}><button className="file-row" disabled={busy} aria-pressed={shown === commit.id} onClick={() => onShow(commit.id)}><span className="grow"><strong className="path">{commit.message}</strong><span className="small muted commit-meta">{date(commit.created_at_ms, language as 'fr' | 'en')} · {commit.author} · <code>{commit.id.slice(0, 7)}</code></span></span>{saved.includes(commit.id) && <Badge tone="success"><CheckCircle2 aria-hidden="true" />{t.easy.onDisk}</Badge>}</button></li>)}</ol>;
+}
+/** Files the project's own .gitignore keeps out of a Git version: never silent. */
+export function LeftOutNotice({ t, language, value }: { t: Dictionary; language: string; value?: LeftOut | null }) {
+  if (!value?.total) return null;
+  return <div className="notice warning"><AlertTriangle aria-hidden="true" /><div><strong>{t.easy.leftOut.replace('{count}', String(value.total)).replace('{size}', size(value.bytes, language))}</strong><p className="path">{value.paths.slice(0, 20).join(', ')}{value.total > 20 && ' …'}</p><p className="small">{t.easy.leftOutHelp}</p></div></div>;
 }

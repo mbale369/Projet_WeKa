@@ -4,7 +4,33 @@
 
 **Gardez toutes les versions de vos projets sur votre propre disque. Sans compte. Sans Internet.**
 
+<p align="center"><strong><a href="https://github.com/mbale369/Projet_WeKa/releases/download/v0.4.0/weka_0.4.0_amd64.deb">⬇️ Télécharger WeKa pour Ubuntu</a></strong> (18 Mio, gratuit)<br><a href="docs/user-guide/installation.md">Guide d'installation</a> · <a href="#in-english">In English</a></p>
+
 ![Accueil de WeKa, avec des projets d'exemple](docs/design-system/desktop/apercu.png)
+
+## Installer sur Ubuntu
+
+1. **[Téléchargez WeKa](https://github.com/mbale369/Projet_WeKa/releases/download/v0.4.0/weka_0.4.0_amd64.deb)**.
+2. **Double-cliquez** sur le fichier, puis cliquez sur **Installer**.
+3. **Ouvrez WeKa** depuis le menu des applications.
+
+Le double-clic ne marche pas ? Voir le [guide d'installation](docs/user-guide/installation.md).
+
+| Votre ordinateur | WeKa fonctionne ? |
+|---|---|
+| Ubuntu 26.10 (64 bits) | ✅ Testé |
+| Ubuntu 24.04 ou plus récent | 🟡 Prévu, pas encore testé |
+| Windows, Mac | ❌ Pas encore |
+
+## Premiers pas
+
+1. **Branchez votre disque externe.** WeKa le voit tout seul. Cliquez sur **Utiliser ce disque**.
+2. **Ajoutez un projet** : choisissez son dossier.
+3. **Enregistrez une version** quand vous avez bien avancé.
+
+Vous gardez surtout des vidéos ou des photos ? [Choisissez le mode Snapshot](docs/user-guide/installation.md#sauvegarder-de-gros-fichiers), bien plus rapide.
+
+Pour revenir en arrière : **Sauvegardes → Restaurer**. WeKa crée un nouveau dossier et ne remplace jamais vos fichiers.
 
 ## À quoi ça sert ?
 
@@ -29,36 +55,30 @@ Notre test : un fichier de 200 Mio, dont 1 Mio modifié.
 | Deuxième sauvegarde | **12 Mio de plus**, au lieu de 200 |
 
 Pour vos gros fichiers, [choisissez le mode Snapshot](docs/user-guide/installation.md#sauvegarder-de-gros-fichiers).
-Limite prévue : 2 Gio et 100 000 fichiers par projet. Nous avons testé jusqu'à 200 Mio.
-
-## Installer sur Ubuntu
-
-1. **[Téléchargez WeKa](https://github.com/mbale369/Projet_WeKa/releases/download/v0.4.0/weka_0.4.0_amd64.deb)** (18 Mio).
-2. **Double-cliquez** sur le fichier, puis cliquez sur **Installer**.
-3. **Ouvrez WeKa** depuis le menu des applications.
-
-Le double-clic ne marche pas ? Voir le [guide d'installation](docs/user-guide/installation.md).
-
-| Votre ordinateur | WeKa fonctionne ? |
-|---|---|
-| Ubuntu 26.10 (64 bits) | ✅ Testé |
-| Ubuntu 24.04 ou plus récent | 🟡 Prévu, pas encore testé |
-| Windows, Mac | ❌ Pas encore |
-
-## Premiers pas
-
-1. **Branchez votre disque externe.** WeKa le voit tout seul. Cliquez sur **Utiliser ce disque**.
-2. **Ajoutez un projet** : choisissez son dossier.
-3. **Enregistrez une version** quand vous avez bien avancé.
-
-Pour revenir en arrière : **Sauvegardes → Restaurer**. WeKa crée un nouveau dossier et ne remplace jamais vos fichiers.
+Limite prévue : 2 Gio et 100 000 fichiers par projet. Notre plus gros essai : un dossier de 543 Mio avec des vidéos et des images, restauré à l'identique.
 
 ## À savoir
 
 - WeKa est **expérimental** : gardez toujours une deuxième copie ailleurs.
-- Nos essais utilisent un **disque simulé**. WeKa n'a pas encore été testé avec un vrai disque externe.
+- Nos essais utilisent des **disques simulés**, dont un posé sur une vraie carte mémoire. WeKa n'a pas encore été testé avec un vrai disque externe ext4.
+- En mode *Git*, les fichiers listés dans `.gitignore` ne sont **pas** sauvegardés. WeKa vous les montre avant chaque copie.
+- Ne débranchez pas le disque pendant une copie.
 - Le disque externe doit être au format **ext4**. [Vérifier mon disque](docs/user-guide/installation.md#mon-disque-est-il-au-bon-format-)
 - En mode *Git*, les versions ne sont pas chiffrées. En mode *Snapshot*, les fichiers le sont.
+
+## Un problème, une idée ?
+
+[Écrivez-nous ici](https://github.com/mbale369/Projet_WeKa/issues/new) : dites ce que vous avez fait et le message affiché. N'envoyez ni mot de passe ni fichier privé. Voir aussi les [problèmes fréquents](docs/user-guide/installation.md#problèmes-fréquents).
+
+## In English
+
+WeKa keeps every version of your projects on your own external disk. No account, no Internet.
+
+1. **[Download WeKa for Ubuntu](https://github.com/mbale369/Projet_WeKa/releases/download/v0.4.0/weka_0.4.0_amd64.deb)** (64-bit), then double-click the file and choose **Install**.
+2. Open **WeKa**, plug in an **ext4** external disk and click **Use this disk**.
+3. Add a project folder, then click **Save a version**. To go back: **Backups → Restore**.
+
+WeKa is experimental: always keep a second copy. Windows and Mac are not supported yet. The app follows your computer's language (French or English).
 
 ## Pour les développeurs
 

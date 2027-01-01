@@ -21,6 +21,14 @@ pub struct FolderCensus {
     pub ignored: Vec<PathBuf>,
     pub sensitive: Vec<PathBuf>,
 }
+/// What the project's own `.gitignore` keeps out of every Git version.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LeftOut {
+    pub total: usize,
+    pub bytes: u64,
+    /// The first ones, a folder counting as one.
+    pub paths: Vec<PathBuf>,
+}
 #[derive(Debug, Clone, Serialize)]
 pub struct Commit {
     pub id: String,
@@ -147,12 +155,75 @@ impl Git {
         }
         Ok(census)
     }
+    /// Asks Git itself, so the answer is what recording will really do. Folders
+    /// that tools rebuild are not repeated here.
+    pub fn left_out(&self, path: &Path) -> Result<LeftOut> {
+        let root = weka_security::no_symlinks(path)?;
+        self.guard_source(&root)?;
+        let list = [
+            "ls-files",
+            "--others",
+            "--ignored",
+            "--exclude-standard",
+            "--directory",
+            "-z",
+        ]
+        .map(OsStr::new);
+        let bytes = if root.join(".git").symlink_metadata().is_ok() {
+            self.run_for(&root, &list, 120)?
+        } else {
+            // A preview writes nothing in the project: Git gets an empty
+            // repository elsewhere, removed right after.
+            let scratch = std::env::temp_dir().join(format!("weka-{}", weka_core::id()));
+            let scratch = weka_security::create_private_directories(&scratch)?;
+            let answer = self
+                .text(&scratch, &["init", "--bare", "--template=", "."])
+                .and_then(|_| {
+                    let mut args = vec![OsStr::new("--git-dir"), scratch.as_os_str()];
+                    args.extend([OsStr::new("--work-tree"), root.as_os_str()]);
+                    args.extend(list);
+                    self.run_for(&root, &args, 120)
+                });
+            let _ = std::fs::remove_dir_all(&scratch);
+            answer?
+        };
+        let mut out = LeftOut {
+            total: 0,
+            bytes: 0,
+            paths: Vec::new(),
+        };
+        let mut entries = bytes
+            .split(|b| *b == 0)
+            .filter(|entry| !entry.is_empty())
+            .map(|entry| crate::decode_relative(entry.strip_suffix(b"/").unwrap_or(entry)))
+            .collect::<Result<Vec<_>>>()?;
+        // Git may list a folder and its files again: a folder counts once.
+        entries.sort();
+        entries.dedup_by(|next, kept| next.starts_with(kept));
+        for relative in entries {
+            let name = relative.file_name().unwrap_or_default();
+            if REBUILDABLE.iter().any(|known| name == *known) {
+                continue;
+            }
+            let full = root.join(&relative);
+            out.total += 1;
+            out.bytes = out.bytes.saturating_add(match full.symlink_metadata() {
+                Ok(meta) if meta.is_dir() => crate::stored_bytes(&full),
+                Ok(meta) => meta.len(),
+                Err(_) => 0,
+            });
+            if out.paths.len() < 100 {
+                out.paths.push(relative);
+            }
+        }
+        Ok(out)
+    }
     pub fn create_repository(&self, path: &Path, text: &str) -> Result<String> {
         let message = message(text)?;
         if !self.needs_first_version(path)? {
             return Err(Error::new("source_changed", "Repository already exists"));
         }
-        self.census(path)?;
+        let bytes = self.census(path)?.bytes;
         if path.join(".git").symlink_metadata().is_err() {
             self.text(path, &["init", "--initial-branch=main", "--template="])?;
         }
@@ -163,7 +234,7 @@ impl Git {
             let lines = REBUILDABLE.map(|name| format!("{name}/\n")).concat();
             std::fs::write(exclude, lines)?;
         }
-        self.record(path, &message)
+        self.record(path, &message, bytes)
     }
     /// Identity of the pending changes, compared again just before recording.
     pub fn pending_stamp(&self, path: &Path, head: &str, changes: &[Change]) -> Result<String> {
@@ -190,9 +261,13 @@ impl Git {
         if before.changes.is_empty() {
             return Err(Error::new("nothing_to_record", "No change to record"));
         }
-        self.record(path, &message)
+        let sizes = before.changes.iter().filter_map(|change| {
+            let meta = path.join(&change.path).symlink_metadata();
+            meta.ok().map(|m| m.len())
+        });
+        self.record(path, &message, sizes.sum())
     }
-    fn record(&self, path: &Path, message: &str) -> Result<String> {
+    fn record(&self, path: &Path, message: &str, bytes: u64) -> Result<String> {
         let args = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let mut commit = Vec::new();
         for (key, fallback) in [
@@ -212,7 +287,7 @@ impl Git {
             commit,
         ] {
             let command = command.iter().map(OsStr::new).collect::<Vec<_>>();
-            self.run_for(path, &command, 180)?;
+            self.run_for(path, &command, crate::transfer_seconds(bytes))?;
         }
         self.text(path, &["rev-parse", "--verify", "HEAD^{commit}"])
     }

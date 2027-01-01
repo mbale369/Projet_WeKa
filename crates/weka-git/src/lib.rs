@@ -2,6 +2,7 @@
 //! Recording a version on explicit request lives in `local`.
 mod guard;
 pub mod local;
+mod process;
 use std::{
     path::{Path, PathBuf},
     process::Stdio,
@@ -158,7 +159,7 @@ impl Git {
                 .stderr
                 .take()
                 .ok_or_else(|| Error::new("git_io", "Missing stderr pipe"))?;
-            let (status, bytes, _) = tokio::time::timeout(Duration::from_secs(seconds), async {
+            let finished = tokio::time::timeout(Duration::from_secs(seconds), async {
                 let stdout = async {
                     let mut bytes = Vec::new();
                     output
@@ -174,8 +175,12 @@ impl Git {
                 };
                 tokio::try_join!(child.wait(), stdout, stderr)
             })
-            .await
-            .map_err(|_| Error::new("git_timeout", "Git exceeded its time limit"))??;
+            .await;
+            let Ok(finished) = finished else {
+                process::stop(&mut child).await;
+                return Err(Error::new("git_timeout", "Git exceeded its time limit"));
+            };
+            let (status, bytes, _) = finished?;
             if !status.success() {
                 return Err(Error::new(
                     "git_failed",
@@ -196,6 +201,27 @@ impl Git {
         .map(|s| s.trim_end_matches('\n').to_owned())
         .map_err(|_| Error::new("git_encoding", "Invalid Git output"))
     }
+}
+/// Time allowed for work on a whole project: two minutes, plus what a very slow
+/// disk needs (512 KiB/s). A memory card reached about 3.6 MiB/s in a real test.
+fn transfer_seconds(bytes: u64) -> u64 {
+    120 + bytes / (512 * 1024)
+}
+/// Size of Git's own storage, without following links. Unreadable parts count
+/// for nothing: this only sets a time limit.
+fn stored_bytes(root: &Path) -> u64 {
+    let mut pending = vec![root.to_owned()];
+    let mut total = 0u64;
+    while let Some(dir) = pending.pop() {
+        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            match entry.metadata() {
+                Ok(meta) if meta.is_dir() => pending.push(entry.path()),
+                Ok(meta) => total = total.saturating_add(meta.len()),
+                Err(_) => {}
+            }
+        }
+    }
+    total
 }
 pub fn parse_status(bytes: &[u8]) -> Result<Vec<Change>> {
     let mut records = bytes.split(|b| *b == 0).filter(|r| !r.is_empty());
@@ -359,7 +385,8 @@ impl GitEngine for Git {
         // Before the push: Git would already run what a trapped disk contains.
         self.guard_backup(bare)?;
         let refspec = format!("{}:{}", v.git_commit_id, v.git_ref);
-        self.run(
+        let objects = source.join(self.text(source, &["rev-parse", "--git-path", "objects"])?);
+        self.run_for(
             source,
             &[
                 "push".as_ref(),
@@ -368,6 +395,7 @@ impl GitEngine for Git {
                 bare.as_os_str(),
                 refspec.as_ref(),
             ],
+            transfer_seconds(stored_bytes(&objects)),
         )?;
         self.verify(bare, v)
     }
@@ -382,7 +410,11 @@ impl GitEngine for Git {
         if actual != v.git_commit_id {
             return Err(Error::new("integrity", "Git commit identity mismatch"));
         }
-        self.text(bare, &["--git-dir=.", "fsck", "--strict", "--no-reflogs"])?;
+        self.run_for(
+            bare,
+            &["--git-dir=.", "fsck", "--strict", "--no-reflogs"].map(std::ffi::OsStr::new),
+            transfer_seconds(stored_bytes(&bare.join("objects"))),
+        )?;
         Ok(())
     }
     fn restore(&self, bare: &Path, v: &Version, target: &Path) -> Result<()> {
@@ -401,7 +433,8 @@ impl GitEngine for Git {
         let target = weka_security::child(&parent, Path::new(leaf))?;
         // Reserve exclusively before invoking Git to avoid a clone-target overwrite race.
         std::fs::create_dir(&target)?;
-        self.run(
+        let seconds = transfer_seconds(stored_bytes(&bare.join("objects")));
+        self.run_for(
             &parent,
             &[
                 "clone".as_ref(),
@@ -412,8 +445,9 @@ impl GitEngine for Git {
                 bare.as_os_str(),
                 target.as_os_str(),
             ],
+            seconds,
         )?;
-        self.text(
+        self.run_for(
             &target,
             &[
                 "-c",
@@ -421,7 +455,9 @@ impl GitEngine for Git {
                 "checkout",
                 "--detach",
                 &v.git_commit_id,
-            ],
+            ]
+            .map(std::ffi::OsStr::new),
+            seconds,
         )?;
         Ok(())
     }
@@ -444,7 +480,7 @@ impl GitEngine for Git {
             ));
         }
         self.text(&target, &["init", "--initial-branch=main", "--template="])?;
-        self.run(
+        self.run_for(
             &target,
             &[
                 "fetch".as_ref(),
@@ -454,6 +490,7 @@ impl GitEngine for Git {
                 bare.as_os_str(),
                 version.git_ref.as_ref(),
             ],
+            transfer_seconds(stored_bytes(&bare.join("objects"))),
         )?;
         self.text(
             &target,

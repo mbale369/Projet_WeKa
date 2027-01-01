@@ -65,6 +65,10 @@ de côté. Les noms évoquant un secret (`.env`, `*.pem`…) demandent un accord
 contenu n'est pas analysé. Sans identité Git propre au dépôt, l'auteur est
 « WeKa (local) ». Seule la branche courante est copiée sur le disque.
 
+Avant chaque création, version ou copie Git, l'aperçu liste ce que `.gitignore` écarte,
+avec le nombre et la taille : ces fichiers ne sont **pas** sauvegardés. En mode Snapshot,
+il liste les liens symboliques et propose de les laisser de côté en un clic.
+
 ### Langue et mode
 Par défaut, WeKa suit le PC : langue de la session et mode sombre ou clair. Une langue
 autre que le français donne l'anglais. **Réglages** permet de fixer un autre choix.
@@ -122,8 +126,10 @@ de réagencement à demi-largeur, pas une mesure de zoom natif.
   milieu d'un processus Git. La fermeture forcée/coupure n'est pas qualifiée.
 - Annulation d'aperçu sans backup testée. L'arrêt réel d'un lot en plein transfert,
   toute interruption d'écriture/USB et la reprise après crash restent à qualifier.
-- Seuil de départ 16 Mio, pas prédiction du transfert ; traitement Git borné à 20 s.
-  Le contrôle de processus descendants après timeout n'a pas de recette dédiée.
+- Seuil de départ 16 Mio, pas prédiction du transfert ; les lectures Git rapides
+  sont bornées à 20 s. Copie, vérification et restauration : 2 minutes, plus le temps
+  qu'il faut à 512 Kio/s. Kopia : 70 minutes au plus. Au-delà, WeKa arrête Git et tous
+  les programmes qu'il a lancés (Linux) ; un test vérifie qu'aucun ne reste actif.
 - 1000 projets/vaults maximum, lots jusqu'à 100. UI : 100 premiers éléments par
   liste ; aperçu backend : 1000 chemins, scans conservés en mémoire pour 64 projets,
   jusqu'à 500 changements et poids de chemins borné par scan. Totaux séparés de

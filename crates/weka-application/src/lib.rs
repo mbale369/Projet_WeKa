@@ -592,7 +592,11 @@ impl DesktopSession {
                     }
                     let stamp = self.plan_stamp(&p, &scan)?;
                     heads.insert(id.clone(), stamp);
-                    rows.push(json!({"id":id,"name":p.name,"head":scan.head,"path":p.path,"mode":p.mode,"exclusions":p.exclusions}));
+                    let left_out = match p.mode {
+                        ProjectMode::Git => Some(app.git.left_out(&p.path)?),
+                        _ => None,
+                    };
+                    rows.push(json!({"id":id,"name":p.name,"head":scan.head,"path":p.path,"mode":p.mode,"exclusions":p.exclusions,"left_out":left_out}));
                 }
                 json!({"kind":"sync","projects":rows,"vault":vault,"message":message,"scope":"mode_specific"})
             }
@@ -653,8 +657,8 @@ impl DesktopSession {
                 if name.trim().is_empty() || name.len() > 200 {
                     return Err(Error::new("invalid_name", "Invalid project name"));
                 }
-                weka_security::no_symlinks(path)?;
-                json!({"kind":"register","name":name,"target":path,"mode":mode,"exclusions":exclusions,"catalogue_format_upgrade":2})
+                let links = source_links(path, *mode, exclusions)?;
+                json!({"kind":"register","name":name,"target":path,"mode":mode,"exclusions":exclusions,"links":links,"catalogue_format_upgrade":2})
             }
             Action::SetupSnapshots { vault_id } => {
                 weka_core::valid_id(vault_id)?;
@@ -672,7 +676,8 @@ impl DesktopSession {
                 if project.mode == ProjectMode::Git {
                     return Err(Error::new("unsafe_exclusion", "Git policy uses .gitignore"));
                 }
-                json!({"kind":"policy","project":project,"exclusions":exclusions})
+                let links = source_links(&project.path, project.mode, exclusions)?;
+                json!({"kind":"policy","project":project,"exclusions":exclusions,"links":links})
             }
             Action::Resume { job_id } => {
                 weka_core::valid_id(job_id)?;
@@ -701,7 +706,7 @@ impl DesktopSession {
                     return Err(Error::new("source_changed", "Repository already exists"));
                 }
                 let census = app.git.census(path)?;
-                json!({"kind":"create_repo","name":name,"target":path,"message":message,"files_total":census.files,"bytes":census.bytes,"ignored":census.ignored,"sensitive":census.sensitive})
+                json!({"kind":"create_repo","name":name,"target":path,"message":message,"files_total":census.files,"bytes":census.bytes,"ignored":census.ignored,"left_out":app.git.left_out(path)?,"sensitive":census.sensitive})
             }
             Action::Commit {
                 project_id,
@@ -738,7 +743,7 @@ impl DesktopSession {
                     .map(|c| &c.path)
                     .collect::<Vec<_>>();
                 let changes = scan.changes.iter().take(200).collect::<Vec<_>>();
-                json!({"kind":"commit","project":project,"target":project.path,"message":message,"changes":changes,"files_total":scan.changes.len(),"sensitive":sensitive,"vault":vault})
+                json!({"kind":"commit","project":project,"target":project.path,"message":message,"changes":changes,"files_total":scan.changes.len(),"sensitive":sensitive,"left_out":app.git.left_out(&project.path)?,"vault":vault})
             }
             Action::Sign { vault_id } => {
                 weka_core::valid_id(vault_id)?;
@@ -998,6 +1003,21 @@ fn valid_message(message: &str) -> Result<()> {
         ));
     }
     Ok(())
+}
+/// Shortcuts a snapshot refuses; the person decides to leave them out.
+fn source_links(path: &Path, mode: ProjectMode, exclusions: &[PathBuf]) -> Result<Vec<PathBuf>> {
+    let mut exclusions = exclusions.to_vec();
+    if mode == ProjectMode::Hybrid {
+        exclusions.push(".git".into());
+    }
+    weka_scanner::tree::links(&weka_core::Project {
+        id: String::new(),
+        name: String::new(),
+        path: path.to_owned(),
+        mode,
+        archived: false,
+        exclusions,
+    })
 }
 fn git_project(app: &App, id: &str) -> Result<weka_core::Project> {
     weka_core::valid_id(id)?;

@@ -1,5 +1,21 @@
 # Changelog
 
+## Essai sur une carte mémoire et corrections — 2027-01-01
+- Essai sur une vraie carte, avec des copies de projets contenant images, vidéos et
+  scripts. La carte est en exFAT, toujours refusé : l'essai utilise un disque ext4
+  virtuel, dans un fichier posé sur la carte, et un programme d'essai hors de la fenêtre.
+- Corrigé : la copie Git était coupée à 20 s. La durée suit maintenant la taille du projet ;
+  543 Mio ont pris 237 s à copier et jusqu'à 150 s à restaurer. Délai Kopia allongé aussi.
+- Corrigé : après un délai dépassé, les programmes lancés par Git restaient actifs et
+  empêchaient de retirer le disque. Ils sont arrêtés, d'abord en douceur (Linux).
+- L'aperçu liste ce que `.gitignore` écarte, avec le nombre et la taille. Ces fichiers
+  restent hors des versions Git. La CLI l'ajoute à `sync --dry-run` (`left_out`).
+- En mode Snapshot, l'aperçu nomme les liens symboliques et propose de les exclure.
+- Résultat : deux versions de chaque projet vérifiées et restaurées, y compris après retrait
+  et retour du disque virtuel. Seuls les fichiers annoncés comme écartés manquent.
+- README : téléchargement en premier, court résumé en anglais, aide. Paquet 0.4.0 reconstruit.
+- Non essayé : disque externe ext4 physique, retrait pendant une copie, dossier proche de 2 Gio.
+
 ## Audit de sécurité — 2026-12-25
 - Corrigé : un projet ou un disque piégé pouvait faire exécuter une commande par
   Git, détourner une sauvegarde, enregistrer des fichiers hors du projet ou bloquer WeKa.

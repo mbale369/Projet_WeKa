@@ -387,8 +387,12 @@ fn run(args: Args) -> Result<serde_json::Value> {
                 } else {
                     app.scan_with_snapshots(&project_id, &snapshot_engine(&dir)?)?
                 };
+                let left_out = match p.mode {
+                    ProjectMode::Git => Some(app.git.left_out(&p.path)?),
+                    _ => None,
+                };
                 return Ok(
-                    serde_json::json!({"dry_run":true,"mode":p.mode,"exclusions":p.exclusions,"message":message,"vault":app.catalog.vault(&vault)?,"scan":scan}),
+                    serde_json::json!({"dry_run":true,"mode":p.mode,"exclusions":p.exclusions,"message":message,"vault":app.catalog.vault(&vault)?,"scan":scan,"left_out":left_out}),
                 );
             }
             Ok(serde_json::to_value(if p.mode == ProjectMode::Git {
