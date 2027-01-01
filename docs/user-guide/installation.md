@@ -28,16 +28,19 @@ sudo apt remove weka
 
 Vos projets, votre historique et vos sauvegardes ne sont pas effacés.
 
-## Mon disque est-il au bon format ?
+## Quel disque utiliser ?
 
-WeKa a besoin d'un disque externe au format **ext4**. Beaucoup de disques neufs sont en exFAT ou NTFS.
+Clé USB, carte mémoire, disque externe : **branchez, puis cliquez sur Utiliser ce disque**. Il n'y a rien à formater, et vos fichiers déjà présents ne sont pas touchés.
 
-1. Branchez le disque et ouvrez WeKa.
-2. S'il convient, le bouton **Utiliser ce disque** apparaît. Sinon, WeKa affiche son format.
+| Format du disque | WeKa fonctionne ? |
+|---|---|
+| exFAT | ✅ Essayé sur une vraie carte mémoire |
+| FAT32, NTFS, ext4 | ✅ Essayé sur des disques simulés |
+| Autres | 🟡 WeKa essaie le disque, puis l'accepte ou le refuse |
 
-> ⚠️ **Changer le format efface tout le disque.** Copiez d'abord son contenu ailleurs. En cas de doute, demandez de l'aide.
-
-Le changement se fait avec l'application **Disques** d'Ubuntu : choisissez le disque, puis *Formater* et le type *Ext4*.
+- **Éjectez toujours le disque avant de le retirer.** C'est encore plus important en exFAT et FAT32 : ces formats supportent mal un retrait brutal.
+- **Disque en lecture seule ?** Vérifiez le petit verrou de la carte. Pour un disque Windows, éteignez Windows complètement, puis rebranchez-le.
+- **Deuxième disque dans l'ordinateur ?** Il apparaît dans la page **Disques**. Utilisez-le seulement si vos projets sont sur un autre disque.
 
 ## Sauvegarder de gros fichiers
 
@@ -60,7 +63,7 @@ Limite : 2 Gio et 100 000 fichiers par projet. La première copie peut prendre p
 | Problème | Solution |
 |---|---|
 | WeKa ne voit pas mon disque | Ouvrez-le une fois dans **Fichiers**, puis revenez dans WeKa. |
-| « Ce disque est au format exfat » | Voir [le format du disque](#mon-disque-est-il-au-bon-format-). |
+| « Ce disque est en lecture seule » | Voir [quel disque utiliser](#quel-disque-utiliser-). |
 | « Des changements non enregistrés » | Cliquez d'abord sur **Enregistrer une version**. |
 | « … ne seront PAS sauvegardés » | Le fichier `.gitignore` les écarte. Utilisez le mode [Snapshot](#sauvegarder-de-gros-fichiers) pour tout garder. |
 | « La copie a pris trop de temps » | Vérifiez que le disque est bien branché, puis recommencez. |

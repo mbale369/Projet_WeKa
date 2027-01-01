@@ -39,7 +39,7 @@ nécessaires. Le build natif utilise GTK/WebKit système. Pas d'installateur sig
 AppImage, .deb, Windows ou macOS livré par cette phase.
 
 ## L'essentiel en trois étapes
-1. **Branchez le disque** : WeKa le détecte seul (il doit être monté et en ext4).
+1. **Branchez le disque** : WeKa le détecte seul (il doit être monté ; aucun formatage).
    « Utiliser ce disque » crée un dossier de sauvegarde et le signe.
 2. **Ajoutez un projet** : n'importe quel dossier. S'il n'a pas encore de version,
    WeKa montre ce qu'il va enregistrer, puis crée un dépôt Git local.
@@ -81,7 +81,7 @@ autre que le français donne l'anglais. **Réglages** permet de fixer un autre c
    est enregistré, pas déplacé. Un projet archivé au même chemin est réactivé avec
    son identifiant/historique. Renommer ne change pas sa source.
 2. **Disques** : lire les volumes déjà montés. Créer un vault — dossier identifié
-   contenant les versions — uniquement sur volume externe ext4 éligible et après
+   contenant les versions — uniquement sur volume externe ou deuxième disque, accessible en écriture, et après
    aperçu/confirmation. Le nom doit être nouveau. Pas de formatage/montage/éjection.
 3. **Vérifier** : changements de travail et HEAD courants ; les scans affichés sont
    des résultats datés, pas une surveillance continue. États inconnus conservateurs.

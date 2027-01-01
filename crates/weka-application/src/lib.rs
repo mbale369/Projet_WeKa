@@ -615,10 +615,10 @@ impl DesktopSession {
                     .into_iter()
                     .find(|v| v.mount_root == *mount)
                     .ok_or_else(|| Error::new("drive_absent", "Volume not mounted"))?;
-                if !current.external || current.read_only || current.filesystem != "ext4" {
+                if !current.external || current.read_only {
                     return Err(Error::new(
                         "unsafe_volume",
-                        "Writable external ext4 volume required",
+                        "Writable external volume required",
                     ));
                 }
                 let target = weka_security::child(mount, Path::new(name))?;

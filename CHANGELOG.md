@@ -1,5 +1,22 @@
 # Changelog
 
+## Disques sans formatage : exFAT, FAT32, NTFS — 2027-01-01
+- WeKa n'exige plus ext4. Avant d'utiliser un disque, il essaie ce dont il a besoin dans
+  son nouveau dossier : écrire, publier sans écraser, verrouiller. Sinon il refuse avec
+  `unsupported_volume` et ne laisse rien.
+- exFAT et FAT32 n'ont pas de liens physiques : les manifests y sont publiés par un
+  renommage qui refuse d'écraser un fichier existant.
+- Un deuxième disque physique de l'ordinateur est accepté, avec un avertissement. Jamais celui
+  du système ; si Linux est chiffré ou en LVM, seuls les disques amovibles comptent.
+- Un disque monté en lecture seule est reconnu même si l'appareil accepte l'écriture.
+- Corrigé : une sauvegarde échouait (`drive_unavailable`) si un autre disque était branché ou
+  retiré au même moment. Les disques sont maintenant lus en une seule réponse d'UDisks2.
+- Essai sur une vraie carte exFAT, moteur seul, sans la fenêtre : images, vidéos et scripts
+  restaurés à l'identique en Git et Snapshot, y compris après démontage et remontage.
+  FAT32, NTFS (ntfs3) et ext4 essayés sur des disques virtuels avec 4,5 Mio de fichiers.
+- Non essayé : disque dur externe physique, retrait brutal pendant une copie, deuxième disque
+  interne réel, Btrfs, XFS.
+
 ## Essai sur une carte mémoire et corrections — 2027-01-01
 - Essai sur une vraie carte, avec des copies de projets contenant images, vidéos et
   scripts. La carte est en exFAT, toujours refusé : l'essai utilise un disque ext4

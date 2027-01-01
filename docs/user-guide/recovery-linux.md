@@ -12,7 +12,7 @@ Une panne de catalogue ne prouve pas que les artefacts de sauvegarde sont absent
 Le secret Kopia reste hors arguments et fichiers de récupération.
 
 Le vault doit être monté et satisfaire les vérifications Linux actuelles : identité
-de volume et de vault, écriture/lock autorisés, ext4, espace suffisant. Un montage
+de volume et de vault, écriture/lock autorisés, espace suffisant. Un montage
 ou une identité changés restent refusés : ce prototype n'adopte pas silencieusement
 un disque déplacé. Un vault en readonly n'est pas un nouveau mode de sauvetage supporté.
 

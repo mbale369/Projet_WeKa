@@ -4,7 +4,7 @@ import type { Change, Detail, Language, Preferences, Project, Snapshot, Theme, V
 import { errorText, type Dictionary } from '../i18n';
 import { Button } from './ui/button';
 import { date, shortPath, size } from '../lib/utils';
-import { Commits, SignatureBadge, VaultSelect, XrayDisk, diskName, mountedVolume } from './easy';
+import { Commits, SignatureBadge, VaultSelect, XrayDisk, careful, diskName, formatName, mountedVolume, plugged } from './easy';
 import notices from '../../THIRD_PARTY_NOTICES.md?raw';
 /** Small version of icons/mark.svg: stacked folders carrying the W of WeKa. */
 export function Mark() { return <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 6q0-3 3-3h8q1.500 0 2.200 1.200l1.200 1.800H37q3 0 3 3v13q0 3-3 3H11q-3 0-3-3z" fill="var(--mark-back)" /><path d="M5.5 11q0-3 3-3h10q1.500 0 2.200 1.200l1.200 1.800H39.5q3 0 3 3v15q0 3-3 3H8.5q-3 0-3-3z" fill="var(--mark-middle)" /><path d="M3 16.5q0-3 3-3h11q1.500 0 2.200 1.200l1.200 1.800H42q3 0 3 3v22q0 3-3 3H6q-3 0-3-3z" fill="var(--mark-front)" /><path d="M12.500 22.500 17 35l7-9.500 7 9.500 4.500-12.500" fill="none" stroke="var(--mark-ink)" strokeWidth="4.600" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
@@ -97,8 +97,10 @@ export function StoragePanel({ data, t, busy, onInitialize, onSetup, onStats, on
   const external = data.volumes.filter((volume) => volume.drive.external);
   return <><div className="volume-grid">{!external.length && <section className="card empty-state"><HardDrive aria-hidden="true" /><h2>{t.noDrive}</h2><p className="muted">{t.easy.step1Help}</p></section>}{external.map((volume) => { const { drive } = volume, known = used(drive.volume_id); return <section className="card disk-card" key={drive.mount_root}><XrayDisk /><div className="disk-content stack"><div className="row wrap"><h2 className="path">{diskName(drive)}</h2>{known && <Badge tone="success"><CheckCircle2 aria-hidden="true" />{t.ui.inUse}</Badge>}{drive.read_only && <Badge tone="warning">{t.readOnly}</Badge>}</div>
     <div><Space volume={volume} language={language} t={t} /></div>
-    {!drive.read_only && drive.filesystem !== 'ext4' && <p className="small">{t.easy.diskFormat.replace('{format}', drive.filesystem || '?')}</p>}
-    {!drive.read_only && drive.filesystem === 'ext4' && <Button variant={known ? 'outline' : undefined} disabled={busy} onClick={() => onInitialize(drive.mount_root)}><Plus aria-hidden="true" />{known ? t.easy.anotherSpace : t.initialize}</Button>}
+    {drive.read_only && <p className="small">{t.easy.diskReadOnly}</p>}
+    {!drive.read_only && careful(drive.filesystem) && <p className="small">{t.easy.diskFormat.replace('{format}', formatName(drive.filesystem))}</p>}
+    {!drive.read_only && !plugged(drive.mount_root) && <p className="small">{t.easy.diskSecond}</p>}
+    {!drive.read_only && <Button variant={known ? 'outline' : undefined} disabled={busy} onClick={() => onInitialize(drive.mount_root)}><Plus aria-hidden="true" />{known ? t.easy.anotherSpace : t.initialize}</Button>}
     <details className="small muted"><summary>{t.ui.details}</summary><p>{drive.filesystem} · {drive.mount_root}</p><p>{t.identity}: <code>{drive.volume_id}</code></p></details></div></section>; })}</div>
     <h2 className="section-title">{t.vault}</h2>{data.vaults.map((vault) => { const on = !!mountedVolume(data, vault), signature = data.signatures?.[vault.id]; return <section className="card stack vault-list" key={vault.id}><div><h3 className="path">{vault.path.split('/').pop()}</h3><p className="path small muted">{vault.path}</p></div><div className="row wrap"><Badge tone={on ? 'success' : 'muted'}>{on ? <CheckCircle2 aria-hidden="true" /> : <Circle aria-hidden="true" />}{on ? t.driveReady : t.driveUnavailable}</Badge><SignatureBadge state={signature} t={t} /></div>
       {onSign && signature && signature !== 'valid' && <Button disabled={busy} onClick={() => onSign(vault)}><ShieldCheck aria-hidden="true" />{t.easy.sign}</Button>}

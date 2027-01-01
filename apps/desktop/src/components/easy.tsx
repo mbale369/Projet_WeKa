@@ -48,12 +48,18 @@ export function Steps({ data, vaultId, busy, t, onStorage, onAdd }: { data: Snap
   const next = steps.findIndex((step) => !step.done);
   return <section className="card" aria-label={t.easy.stepsTitle}><h2>{t.easy.stepsTitle}</h2><ol className="steps">{steps.map((step, index) => <li key={step.title} data-done={step.done} aria-current={index === next ? 'step' : undefined}>{step.done ? <CheckCircle2 aria-hidden="true" /> : <Circle aria-hidden="true" />}<div className="grow"><strong>{index + 1}. {step.title}</strong>{step.done && <span className="sr-only"> — {t.easy.done}</span>}<p className="small muted">{step.help}</p></div>{index === next && step.action}</li>)}</ol></section>;
 }
-/** External disks that WeKa does not know yet. */
+/** The name people read on the box. */
+export const formatName = (filesystem: string) => ({ exfat: 'exFAT', vfat: 'FAT32' })[filesystem] ?? filesystem;
+/** Formats without a journal: accepted, but a sudden removal can damage them. */
+export const careful = (filesystem: string) => ['exfat', 'vfat'].includes(filesystem);
+/** Mounted for the person at the screen, unlike a second disk fixed in the computer. */
+export const plugged = (mount: string) => /^(\/run)?\/media\//.test(mount);
+/** Plugged disks that WeKa does not know yet. Fixed ones wait in the Disks page. */
 export function NewDisks({ data, busy, t, onUse }: { data: Snapshot; busy: boolean; t: Dictionary; onUse: (mount: string) => void }) {
-  const unknown = data.volumes.filter(({ drive }) => drive.external && !data.vaults.some((v) => v.drive.volume_id === drive.volume_id));
+  const unknown = data.volumes.filter(({ drive }) => drive.external && plugged(drive.mount_root) && !data.vaults.some((v) => v.drive.volume_id === drive.volume_id));
   return <>{unknown.map(({ drive }) => {
-    const usable = drive.filesystem === 'ext4' && !drive.read_only;
-    return <section className="card disk-card" key={drive.mount_root}><XrayDisk on={usable} /><div className="disk-content"><h2>{t.easy.newDisk} : {diskName(drive)}</h2><p>{usable ? t.easy.newDiskHelp : drive.read_only ? t.easy.diskReadOnly : t.easy.diskFormat.replace('{format}', drive.filesystem || '?')}</p>{usable && <Button disabled={busy} onClick={() => onUse(drive.mount_root)}><Plus aria-hidden="true" />{t.easy.useDisk}</Button>}</div></section>;
+    const usable = !drive.read_only;
+    return <section className="card disk-card" key={drive.mount_root}><XrayDisk on={usable} /><div className="disk-content"><h2>{t.easy.newDisk} : {diskName(drive)}</h2><p>{usable ? t.easy.newDiskHelp : t.easy.diskReadOnly}</p>{usable && careful(drive.filesystem) && <p className="small muted">{t.easy.diskFormat.replace('{format}', formatName(drive.filesystem))}</p>}{usable && <Button disabled={busy} onClick={() => onUse(drive.mount_root)}><Plus aria-hidden="true" />{t.easy.useDisk}</Button>}</div></section>;
   })}</>;
 }
 export function Commits({ commits, saved, shown, language, busy, t, onShow }: { commits: Commit[]; saved: string[]; shown: string; language: string; busy: boolean; t: Dictionary; onShow: (id: string) => void }) {

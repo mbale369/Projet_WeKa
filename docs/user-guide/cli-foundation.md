@@ -22,7 +22,7 @@ Pas de nouveau SDK ni de téléchargement automatique par la CLI.
 | `weka project add --name <nom> --path <absolu>` | Enregistre un dépôt existant et committé, sans modifier son remote |
 | `weka drive list` | Lit les volumes montés UDisks2 ; ne monte/éjecte rien |
 | `weka scan <project-id>` | Changements Git et tailles, `.gitignore` respecté |
-| `weka vault init --mount <absolu> --name <nom> --confirm` | Crée un vault neuf sur volume externe déjà monté/identifié, ext4 seulement |
+| `weka vault init --mount <absolu> --name <nom> --confirm` | Crée un vault neuf sur volume externe déjà monté/identifié ; les garanties du disque sont essayées avant usage |
 | `weka sync <project-id> --vault <vault-id> --dry-run` | Aperçu HEAD/changements/cible ; ce n'est pas un plan autorisé ou une garantie d'exécutabilité |
 | `weka sync <project-id> --vault <vault-id> --confirm` | Sauvegarde HEAD dans le bare, vérifie et publie manifest/catalogue |
 | `weka versions <project-id>` | Versions vérifiées du projet |

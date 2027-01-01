@@ -48,15 +48,17 @@ describe('Desktop UI boundary', () => {
       expect(await screen.findByText(fr.diskGone)).toBeTruthy();
     } finally { vi.useRealTimers(); }
   });
-  it('offers a new ext4 disk, explains another format and shows the signature', async () => {
+  it('offers any writable disk, whatever its format, and shows the signature', async () => {
     const drive = data.volumes[0].drive;
     data.signatures = { [data.vaults[0].id]: 'valid' };
-    data.volumes.push({ ...data.volumes[0], drive: { ...drive, volume_id: 'new', mount_root: '/media/NEUF' } }, { ...data.volumes[0], drive: { ...drive, volume_id: 'card', mount_root: '/media/CARTE', filesystem: 'exfat' } });
+    data.volumes.push({ ...data.volumes[0], drive: { ...drive, volume_id: 'card', mount_root: '/run/media/me/CARTE', filesystem: 'exfat' } }, { ...data.volumes[0], drive: { ...drive, volume_id: 'locked', mount_root: '/media/VERROU', filesystem: 'ntfs', read_only: true } }, { ...data.volumes[0], drive: { ...drive, volume_id: 'fixed', mount_root: '/mnt/fixe' } });
     render(<App />); await screen.findByText(fr.easy.signature.valid);
     expect(screen.getByRole('heading', { name: `${fr.easy.newDisk} : CARTE` })).toBeTruthy();
-    expect(screen.getByText(fr.easy.diskFormat.replace('{format}', 'exfat'))).toBeTruthy();
+    expect(screen.getByText(fr.easy.diskFormat.replace('{format}', 'exFAT'))).toBeTruthy();
+    expect(screen.getByText(fr.easy.diskReadOnly)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: `${fr.easy.newDisk} : fixe` })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: fr.easy.useDisk }));
-    await waitFor(() => expect(vi.mocked(call).mock.calls.some(([r]) => r.op === 'plan' && r.action.kind === 'initialize' && r.action.mount === '/media/NEUF')).toBe(true));
+    await waitFor(() => expect(vi.mocked(call).mock.calls.some(([r]) => r.op === 'plan' && r.action.kind === 'initialize' && r.action.mount === '/run/media/me/CARTE')).toBe(true));
     expect(vi.mocked(call).mock.calls.some(([r]) => r.op === 'apply')).toBe(false);
   });
   it('saves a version in one form and requires consent for sensitive files', async () => {

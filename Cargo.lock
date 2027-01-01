@@ -4669,6 +4669,7 @@ dependencies = [
  "fs2",
  "futures-util",
  "plist",
+ "rustix",
  "serde",
  "serde_json",
  "tokio",

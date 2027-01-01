@@ -60,10 +60,10 @@ Limite prévue : 2 Gio et 100 000 fichiers par projet. Notre plus gros essai : u
 ## À savoir
 
 - WeKa est **expérimental** : gardez toujours une deuxième copie ailleurs.
-- Nos essais utilisent des **disques simulés**, dont un posé sur une vraie carte mémoire. WeKa n'a pas encore été testé avec un vrai disque externe ext4.
+- Essayé sur une vraie carte mémoire **exFAT**, et sur des disques simulés FAT32, NTFS et ext4. Pas encore essayé sur un vrai disque dur externe.
 - En mode *Git*, les fichiers listés dans `.gitignore` ne sont **pas** sauvegardés. WeKa vous les montre avant chaque copie.
-- Ne débranchez pas le disque pendant une copie.
-- Le disque externe doit être au format **ext4**. [Vérifier mon disque](docs/user-guide/installation.md#mon-disque-est-il-au-bon-format-)
+- Ne débranchez pas le disque pendant une copie, et **éjectez-le** avant de le retirer.
+- **Pas besoin de formater.** Clé USB, carte mémoire ou disque externe conviennent, en exFAT, FAT32, NTFS ou ext4. [En savoir plus](docs/user-guide/installation.md#quel-disque-utiliser-)
 - En mode *Git*, les versions ne sont pas chiffrées. En mode *Snapshot*, les fichiers le sont.
 
 ## Un problème, une idée ?
@@ -75,7 +75,7 @@ Limite prévue : 2 Gio et 100 000 fichiers par projet. Notre plus gros essai : u
 WeKa keeps every version of your projects on your own external disk. No account, no Internet.
 
 1. **[Download WeKa for Ubuntu](https://github.com/mbale369/Projet_WeKa/releases/download/v0.4.0/weka_0.4.0_amd64.deb)** (64-bit), then double-click the file and choose **Install**.
-2. Open **WeKa**, plug in an **ext4** external disk and click **Use this disk**.
+2. Open **WeKa**, plug in a USB stick, memory card or external disk (no formatting needed) and click **Use this disk**.
 3. Add a project folder, then click **Save a version**. To go back: **Backups → Restore**.
 
 WeKa is experimental: always keep a second copy. Windows and Mac are not supported yet. The app follows your computer's language (French or English).

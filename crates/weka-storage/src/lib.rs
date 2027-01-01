@@ -1,4 +1,5 @@
 //! Mounted-volume identity, native Linux discovery and interprocess vault lock.
+mod exclusive;
 #[cfg(target_os = "linux")]
 pub mod folder_picker;
 #[cfg(all(feature = "native-candidates", target_os = "macos"))]
@@ -46,14 +47,10 @@ fn live_drive<P: DriveProvider>(
             "Native vault writes remain blocked until directory pinning and native tests are qualified",
         ));
     }
-    if expected.read_only
-        || !expected.external
-        || expected.filesystem != "ext4"
-        || expected.volume_id.is_empty()
-    {
+    if expected.read_only || !expected.external || expected.volume_id.is_empty() {
         return Err(Error::new(
             "unsafe_volume",
-            "Requires mounted external writable ext4 volume with native UUID",
+            "Requires mounted external writable volume with native UUID",
         ));
     }
     let actual = provider
@@ -107,6 +104,11 @@ impl<P: DriveProvider> Storage for VaultStorage<P> {
         let pinned_mount = pinned_directory(&mount_handle)?;
         let pinned_vault = pinned_mount.join(name);
         std::fs::create_dir(&pinned_vault)?;
+        if let Err(error) = exclusive::qualify(&pinned_vault) {
+            // Only the folder created just above, and only while it is empty.
+            let _ = std::fs::remove_dir(&pinned_vault);
+            return Err(error);
+        }
         let vault = Vault {
             schema: 1,
             id: weka_core::id(),
@@ -301,8 +303,7 @@ impl<P: DriveProvider> VaultSession for Guard<'_, P> {
         file.write_all(&encoded)?;
         file.sync_all()?;
         self.check()?;
-        // Hard link publishes without replacement on ext4; temporary inode retained for audit.
-        std::fs::hard_link(&temp, &target)?;
+        exclusive::place(&temp, &target)?;
         File::open(&dir)?.sync_all()?;
         self.check()
     }
